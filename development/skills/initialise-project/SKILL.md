@@ -4,5 +4,5 @@ description: Initialise project-specific skills and issue tracker configuration.
 ---
 
 <what-to-do>
-Invoke the `setup-matt-pocock-skills` skill using the Skill tool.
+Read `~/.claude/skills/setup-matt-pocock-skills/SKILL.md` and follow the instructions inside it directly. Do not invoke it via the Skill tool.
 </what-to-do>
