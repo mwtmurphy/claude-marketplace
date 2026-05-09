@@ -3,8 +3,7 @@
   "name": "mwtmurphy",
   "description": "End-to-end feature development workflow for Claude Code.",
   "owner": {
-    "name": "Mitchell Murphy",
-    "email": "mwtmurphy@gmail.com"
+    "name": "Mitchell Murphy"
   },
   "plugins": [
     {
