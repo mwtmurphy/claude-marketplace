@@ -1,0 +1,5 @@
+{
+  "name": "development",
+  "description": "End-to-end feature development workflow: idea → PRD → issues → parallel implementation.",
+  "version": "1.0.0"
+}
