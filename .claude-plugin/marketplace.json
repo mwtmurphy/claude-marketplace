@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "mwtmurphy",
+  "description": "End-to-end feature development workflow for Claude Code.",
+  "plugins": [
+    {
+      "name": "development",
+      "description": "End-to-end feature development workflow: idea → PRD → issues → parallel implementation.",
+      "category": "development",
+      "source": "./development",
+      "homepage": "https://github.com/mwtmurphy/claude-plugins"
+    }
+  ]
+}
