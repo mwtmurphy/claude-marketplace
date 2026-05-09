@@ -2,6 +2,10 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mwtmurphy",
   "description": "End-to-end feature development workflow for Claude Code.",
+  "owner": {
+    "name": "Mitchell Murphy",
+    "email": "mwtmurphy@gmail.com"
+  },
   "plugins": [
     {
       "name": "development",
