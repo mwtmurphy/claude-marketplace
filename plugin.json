@@ -1,0 +1,14 @@
+{
+  "name": "claude-plugins",
+  "version": "1.0.0",
+  "description": "End-to-end feature development workflow: idea → research (optional) → prototype (optional) → PRD → issues → implementation",
+  "skills": [
+    "skills/create-idea",
+    "skills/create-research",
+    "skills/create-prototype",
+    "skills/create-prd",
+    "skills/create-issues",
+    "skills/complete-issues",
+    "skills/initialise-project"
+  ]
+}
