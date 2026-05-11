@@ -34,7 +34,7 @@ Apply Kahn's algorithm to topologically sort the DAG into ordered parallel batch
 
 Cycle detection: if after processing all batches there are still nodes remaining in the graph, a circular dependency exists. Surface a clear error listing the issues involved, then stop immediately — do not create any branches or make any changes.
 
-The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–5.
+The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–6.
 
 If the execution plan is empty (no open issues at all), report that to the user and stop.
 
@@ -136,20 +136,40 @@ After all batches are processed, record:
 - `failed`: issues that could not be implemented
 - `skipped`: issues not attempted due to upstream failures
 
-If `failed` or `skipped` is non-empty, do **not** raise a PR — Step 5 will handle the failure report. If all issues succeeded, proceed to Step 5 to raise a PR.
+If `failed` or `skipped` is non-empty, skip Step 5 and go directly to Step 6 (failure report). If all issues succeeded, proceed to Step 5 (QA).
 
-## Step 5 — Raise a PR or report failures
+## Step 5 — QA
 
-**If all issues succeeded** (`failed` and `skipped` are empty):
+Only run this step if `failed` and `skipped` are both empty after Step 4. If any issue failed or was skipped, bypass this step entirely and proceed to Step 6 (failure report path).
+
+1. Look for a `Makefile` or `makefile` at the repo root.
+   - If neither exists, emit a warning ("No Makefile found — skipping QA step") and proceed to Step 6 (PR path).
+
+2. Parse the Makefile for target declarations (lines matching `^<target>:`). Check which of the following standard CI targets are present: `test`, `lint`, `build`, `check`.
+   - If none of the four targets are found, emit a warning ("No standard CI targets found in Makefile — skipping QA step") and proceed to Step 6 (PR path).
+
+3. Run each discovered target in order (`test` → `lint` → `build` → `check`, skipping any not present):
+   ```
+   make <target>
+   ```
+
+4. If all targets pass, proceed to Step 6 (PR).
+
+5. If any target fails, record the full failure output and proceed to Step 6 (failure report path).
+
+## Step 6 — Raise a PR or report failures
+
+**If all issues succeeded and QA passed (or was skipped)**:
 Push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
 - List every issue implemented in this run with a link to each
 - Include a brief summary of what was built
 
-**If any issues failed or were skipped**:
+**If any issues failed, were skipped, or QA failed**:
 Do not raise a PR. Report to the user:
 - `succeeded`: list of issues merged into dev (with branch names)
 - `failed`: list of issues that failed (with sub-branch names left in place and failure reasons)
 - `skipped`: list of issues not attempted (with the upstream failed blockers that caused the skip)
+- QA failures: which targets failed and their full output (if applicable)
 - Advise the user to resolve failed sub-branches manually and re-run `/complete-issues` for remaining issues.
 
 </what-to-do>
@@ -203,6 +223,15 @@ After each batch resolves, evaluate remaining (not-yet-attempted) issues:
 ## Merge failure handling
 
 If a worktree branch produces an unresolvable merge conflict: run `git merge --abort`, leave the sub-branch in place, add the issue to `failed`, and post a failure comment on the issue. Do not raise a PR if any issues remain in `failed` or `skipped`.
+
+## Makefile target detection
+
+To detect which standard CI targets exist in a `Makefile` or `makefile`:
+- Read the file and collect all lines that match the pattern `^<target>:` (target name at the start of the line, followed immediately by a colon).
+- Check for presence of each of the four standard targets: `test`, `lint`, `build`, `check`.
+- Run only those that are present, in the fixed order: `test` → `lint` → `build` → `check`.
+- A target line may have prerequisites or a recipe on the same line (e.g. `test: deps`); only the target name before the colon matters for detection.
+- Phony declarations (`.PHONY: test lint`) do not count as target definitions on their own — the `<target>:` line must also exist.
 
 ## Single-issue mode
 
