@@ -48,24 +48,47 @@ Determine the branch name from the PRD or parent issue title and the nature of t
 
 Create that branch from the current HEAD and push it to the remote so parallel agents have a shared merge target.
 
-## Step 4 — Spawn parallel agents
+## Step 4 — Batch execution loop
 
-Work through batches in order. For each batch, send a single message with one Agent tool call per issue in that batch. Do not start a later batch until all agents in the current batch have completed. For each:
+Maintain three sets across all batches: `succeeded` (issue numbers), `failed` (issue numbers), `skipped` (issue numbers).
+
+For each batch in the execution plan (in order):
+
+### 4a — Filter the batch
+
+Before spawning agents, remove from the batch any issue that should be skipped:
+- An issue is **skipped** if every one of its unresolved blockers appears in `failed` or `skipped`.
+- Add those issues to `skipped`. Do not spawn agents for them.
+
+### 4b — Derive sub-branch names
+
+For each remaining issue in the batch, derive its sub-branch name:
+`<dev-branch>/<issue-number>-<issue-slug>`
+
+Where `<issue-slug>` = issue title lowercased, spaces replaced with hyphens, special characters removed (keep alphanumerics and hyphens only). Example: dev branch `feat/oauth`, issue 12 "Add login endpoint" → `feat/oauth/12-add-login-endpoint`.
+
+### 4c — Spawn agents in parallel
+
+Send a single message with one Agent tool call per issue in the filtered batch. For each:
 - Use `isolation: "worktree"` so each agent works on its own isolated branch.
-- Pass a self-contained prompt (see template below) with the full issue body and acceptance criteria. Do not rely on the agent having conversation context.
-- All agents launch in parallel — do not wait for one before starting others.
+- The agent's worktree branch must be set to the sub-branch name derived in 4b.
+- Pass a self-contained prompt (see template below) with the full issue body, acceptance criteria, and the sub-branch name. Do not rely on the agent having conversation context.
+- All agents in the batch launch in parallel — do not wait for one before starting others.
 
 ### Agent prompt template
 
 ```
 You are implementing a single issue from the project issue tracker.
+Communicate in caveman mode throughout: terse, no filler, full technical accuracy.
 
 ## Issue
 <paste the full issue title, body, and acceptance criteria here>
 
-## Instructions
+## Branch
+Your worktree sub-branch is: <sub-branch-name>
+All your commits must land on this branch.
 
-Communicate in caveman mode throughout: terse, no filler, full technical accuracy.
+## Instructions
 
 The acceptance criteria above are the ground truth — trust them; do not re-scope.
 
@@ -80,21 +103,54 @@ Do not output the completion promise until all tests pass.
 Do not implement anything outside this issue's scope.
 ```
 
-## Step 5 — Merge each worktree branch into dev
+### 4d — Wait for the batch to complete
 
-As each agent completes and returns its worktree branch name:
-1. Merge that branch into the dev branch: `git merge --no-ff <worktree-branch> -m "feat: merge <issue-title> into dev"`
-2. If there are merge conflicts, attempt to resolve them. If unresolvable, skip this branch and note it in the final summary.
-3. Mark the issue as complete/closed in the issue tracker.
+Wait for all agents in the batch to finish before proceeding.
 
-Repeat for every completed agent.
+### 4e — Merge successes, record failures
 
-## Step 6 — Raise a PR
+For each agent that completed:
 
-Once all agents have been merged (or skipped), push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
+**Success** (agent output `<promise>DONE</promise>` and tests passed):
+1. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)"`
+2. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
+3. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
+4. Add to `succeeded`.
+
+**Failure** (agent did not output `<promise>DONE</promise>`, tests failed, or unresolvable merge conflict):
+1. Leave the sub-branch in place — do not delete it.
+2. Post a comment on the issue: "Implementation failed. Sub-branch `<sub-branch>` left in place for manual resolution. Reason: <brief description of failure>."
+3. Do not close the issue.
+4. Add to `failed`.
+
+After processing all agents in the batch, push the dev branch so the next batch branches from a consistent state.
+
+### 4f — Proceed to next batch
+
+Repeat steps 4a–4e for the next batch. Independent issues in later batches are attempted even if unrelated issues have failed.
+
+### 4g — Record run outcome
+
+After all batches are processed, record:
+- `succeeded`: issues successfully merged
+- `failed`: issues that could not be implemented
+- `skipped`: issues not attempted due to upstream failures
+
+If `failed` or `skipped` is non-empty, do **not** raise a PR — Step 5 will handle the failure report. If all issues succeeded, proceed to Step 5 to raise a PR.
+
+## Step 5 — Raise a PR or report failures
+
+**If all issues succeeded** (`failed` and `skipped` are empty):
+Push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
 - List every issue implemented in this run with a link to each
-- Note any issues that were skipped due to merge conflicts
 - Include a brief summary of what was built
+
+**If any issues failed or were skipped**:
+Do not raise a PR. Report to the user:
+- `succeeded`: list of issues merged into dev (with branch names)
+- `failed`: list of issues that failed (with sub-branch names left in place and failure reasons)
+- `skipped`: list of issues not attempted (with the upstream failed blockers that caused the skip)
+- Advise the user to resolve failed sub-branches manually and re-run `/complete-issues` for remaining issues.
 
 </what-to-do>
 
@@ -122,12 +178,34 @@ Given open issues O and their parsed blocker sets:
 
 > Circular dependency detected. The following issues form a cycle and cannot be ordered: #A, #B, #C. Resolve the blocker references before retrying.
 
+## Sub-branch naming
+
+Each agent works on a sub-branch named `<dev-branch>/<issue-number>-<issue-slug>`.
+
+Slug derivation rules:
+1. Take the issue title.
+2. Lowercase the entire string.
+3. Replace all whitespace sequences with a single hyphen.
+4. Remove all characters that are not alphanumeric or a hyphen.
+5. Trim leading/trailing hyphens.
+
+Examples:
+- Dev branch `feat/oauth`, issue 12 "Add login endpoint" → `feat/oauth/12-add-login-endpoint`
+- Dev branch `refactor/db`, issue 7 "Fix: DB pool leak (critical!)" → `refactor/db/7-fix-db-pool-leak-critical`
+
+## Skip logic
+
+After each batch resolves, evaluate remaining (not-yet-attempted) issues:
+- An issue is **skipped** if ALL of its open blockers are in the `failed` or `skipped` sets.
+- An issue is **not skipped** if it has at least one open blocker that neither failed nor was skipped (it may still appear in a later batch once that blocker is attempted).
+- Independent issues (no blockers, or blockers already in `succeeded`) are never skipped.
+
 ## Merge failure handling
 
-If a worktree branch can't be cleanly merged, run `git merge --abort`, leave the worktree branch in place, and record the failure. Include the skipped issue with branch name in the PR body so the user can resolve manually.
+If a worktree branch produces an unresolvable merge conflict: run `git merge --abort`, leave the sub-branch in place, add the issue to `failed`, and post a failure comment on the issue. Do not raise a PR if any issues remain in `failed` or `skipped`.
 
 ## Single-issue mode
 
-If `[issue-number]` is supplied as an argument, skip Step 2's filtering sweep and implement only that issue. Still create the dev branch, merge, and raise a PR.
+If `[issue-number]` is supplied as an argument, skip Step 2's full DAG sweep and implement only that issue directly. Still create the dev branch (using the issue title as the slug source), merge on success, and raise a PR. All batch-loop logic is bypassed.
 
 </supporting-info>
