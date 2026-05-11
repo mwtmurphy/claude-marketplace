@@ -34,7 +34,7 @@ Apply Kahn's algorithm to topologically sort the DAG into ordered parallel batch
 
 Cycle detection: if after processing all batches there are still nodes remaining in the graph, a circular dependency exists. Surface a clear error listing the issues involved, then stop immediately — do not create any branches or make any changes.
 
-The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–5.
+The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–6.
 
 If the execution plan is empty (no open issues at all), report that to the user and stop.
 
@@ -89,12 +89,35 @@ As each agent completes and returns its worktree branch name:
 
 Repeat for every completed agent.
 
-## Step 6 — Raise a PR
+## Step 6 — QA
 
-Once all agents have been merged (or skipped), push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
+Only run this step if `failed` and `skipped` are both empty after Step 5. If any issue failed or was skipped, bypass this step entirely and proceed to Step 7.
+
+1. Look for a `Makefile` or `makefile` at the repo root.
+   - If neither exists, emit a warning ("No Makefile found — skipping QA step") and proceed to Step 7 (PR path).
+
+2. Parse the Makefile for target declarations (lines matching `^<target>:`). Check which of the following standard CI targets are present: `test`, `lint`, `build`, `check`.
+   - If none of the four targets are found, emit a warning ("No standard CI targets found in Makefile — skipping QA step") and proceed to Step 7 (PR path).
+
+3. Run each discovered target in order (`test` → `lint` → `build` → `check`, skipping any not present):
+   ```
+   make <target>
+   ```
+
+4. If all targets pass, proceed to Step 7 (PR).
+
+5. If any target fails, record the full failure output, do not raise a PR, and proceed to Step 7 (failure report path).
+
+## Step 7 — Raise a PR
+
+Once all agents have been merged (or skipped) and QA has passed (or been skipped), push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
 - List every issue implemented in this run with a link to each
 - Note any issues that were skipped due to merge conflicts
 - Include a brief summary of what was built
+
+If reaching this step via the failure report path (any issue failed/skipped, or a QA target failed), do not raise a PR. Instead, output a run summary that includes:
+- Which issues succeeded, failed, or were skipped
+- Which QA targets failed and their full output (if applicable)
 
 </what-to-do>
 
@@ -125,6 +148,15 @@ Given open issues O and their parsed blocker sets:
 ## Merge failure handling
 
 If a worktree branch can't be cleanly merged, run `git merge --abort`, leave the worktree branch in place, and record the failure. Include the skipped issue with branch name in the PR body so the user can resolve manually.
+
+## Makefile target detection
+
+To detect which standard CI targets exist in a `Makefile` or `makefile`:
+- Read the file and collect all lines that match the pattern `^<target>:` (target name at the start of the line, followed immediately by a colon).
+- Check for presence of each of the four standard targets: `test`, `lint`, `build`, `check`.
+- Run only those that are present, in the fixed order: `test` → `lint` → `build` → `check`.
+- A target line may have prerequisites or a recipe on the same line (e.g. `test: deps`); only the target name before the colon matters for detection.
+- Phony declarations (`.PHONY: test lint`) do not count as target definitions on their own — the `<target>:` line must also exist.
 
 ## Single-issue mode
 
