@@ -16,6 +16,14 @@ If the issue tracker type is already known from earlier in this conversation, sk
 
 If an `[issue-number]` argument was passed, implement only that issue and skip the parallel sweep.
 
+**Default branch detection**: infer the remote default branch:
+```
+DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')
+```
+Store this value — it is used in Step 3 and Step 6.
+
+If the current branch equals `DEFAULT_BRANCH`, create and switch to the dev branch immediately (before Step 2) using the naming logic from Step 3. The skill must never commit directly to the default branch.
+
 ## Step 2 — Build the execution plan
 
 Fetch ALL open issues from the tracker (no pre-filtering).
@@ -34,13 +42,15 @@ Apply Kahn's algorithm to topologically sort the DAG into ordered parallel batch
 
 Cycle detection: if after processing all batches there are still nodes remaining in the graph, a circular dependency exists. Surface a clear error listing the issues involved, then stop immediately — do not create any branches or make any changes.
 
-The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–5.
+The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–6.
 
 If the execution plan is empty (no open issues at all), report that to the user and stop.
 
 ## Step 3 — Create the dev branch
 
-Determine the branch name from the PRD or parent issue title and the nature of the work:
+If the current branch is already a non-default branch (i.e. the early-switch in Step 1 was triggered, or the user was already on a feature branch), treat it as the dev branch and skip creation.
+
+Otherwise, determine the branch name from the PRD or parent issue title and the nature of the work:
 - Derive a `<type>` prefix using conventional commit conventions (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`) based on the issues' labels or content — default to `feat`.
 - Derive a `<prd-name-slug>` from the PRD or parent issue title: lowercase, spaces to hyphens, remove special characters.
 - Branch name: `<type>/<prd-name-slug>` (e.g. `feat/oauth-authentication`, `refactor/payment-pipeline`).
@@ -48,24 +58,47 @@ Determine the branch name from the PRD or parent issue title and the nature of t
 
 Create that branch from the current HEAD and push it to the remote so parallel agents have a shared merge target.
 
-## Step 4 — Spawn parallel agents
+## Step 4 — Batch execution loop
 
-Work through batches in order. For each batch, send a single message with one Agent tool call per issue in that batch. Do not start a later batch until all agents in the current batch have completed. For each:
+Maintain three sets across all batches: `succeeded` (issue numbers), `failed` (issue numbers), `skipped` (issue numbers).
+
+For each batch in the execution plan (in order):
+
+### 4a — Filter the batch
+
+Before spawning agents, remove from the batch any issue that should be skipped:
+- An issue is **skipped** if every one of its unresolved blockers appears in `failed` or `skipped`.
+- Add those issues to `skipped`. Do not spawn agents for them.
+
+### 4b — Derive sub-branch names
+
+For each remaining issue in the batch, derive its sub-branch name:
+`<dev-branch>/<issue-number>-<issue-slug>`
+
+Where `<issue-slug>` = issue title lowercased, spaces replaced with hyphens, special characters removed (keep alphanumerics and hyphens only). Example: dev branch `feat/oauth`, issue 12 "Add login endpoint" → `feat/oauth/12-add-login-endpoint`.
+
+### 4c — Spawn agents in parallel
+
+Send a single message with one Agent tool call per issue in the filtered batch. For each:
 - Use `isolation: "worktree"` so each agent works on its own isolated branch.
-- Pass a self-contained prompt (see template below) with the full issue body and acceptance criteria. Do not rely on the agent having conversation context.
-- All agents launch in parallel — do not wait for one before starting others.
+- The agent's worktree branch must be set to the sub-branch name derived in 4b.
+- Pass a self-contained prompt (see template below) with the full issue body, acceptance criteria, and the sub-branch name. Do not rely on the agent having conversation context.
+- All agents in the batch launch in parallel — do not wait for one before starting others.
 
 ### Agent prompt template
 
 ```
 You are implementing a single issue from the project issue tracker.
+Communicate in caveman mode throughout: terse, no filler, full technical accuracy.
 
 ## Issue
 <paste the full issue title, body, and acceptance criteria here>
 
-## Instructions
+## Branch
+Your worktree sub-branch is: <sub-branch-name>
+All your commits must land on this branch.
 
-Communicate in caveman mode throughout: terse, no filler, full technical accuracy.
+## Instructions
 
 The acceptance criteria above are the ground truth — trust them; do not re-scope.
 
@@ -80,25 +113,101 @@ Do not output the completion promise until all tests pass.
 Do not implement anything outside this issue's scope.
 ```
 
-## Step 5 — Merge each worktree branch into dev
+### 4d — Wait for the batch to complete
 
-As each agent completes and returns its worktree branch name:
-1. Merge that branch into the dev branch: `git merge --no-ff <worktree-branch> -m "feat: merge <issue-title> into dev"`
-2. If there are merge conflicts, attempt to resolve them. If unresolvable, skip this branch and note it in the final summary.
-3. Mark the issue as complete/closed in the issue tracker.
+Wait for all agents in the batch to finish before proceeding.
 
-Repeat for every completed agent.
+### 4e — Merge successes, record failures
 
-## Step 6 — Raise a PR
+For each agent that completed:
 
-Once all agents have been merged (or skipped), push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
-- List every issue implemented in this run with a link to each
-- Note any issues that were skipped due to merge conflicts
-- Include a brief summary of what was built
+**Success** (agent output `<promise>DONE</promise>` and tests passed):
+1. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)"`
+2. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
+3. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
+4. Add to `succeeded`.
+
+**Failure** (agent did not output `<promise>DONE</promise>`, tests failed, or unresolvable merge conflict):
+1. Leave the sub-branch in place — do not delete it.
+2. Post a comment on the issue: "Implementation failed. Sub-branch `<sub-branch>` left in place for manual resolution. Reason: <brief description of failure>."
+3. Do not close the issue.
+4. Add to `failed`.
+
+After processing all agents in the batch, push the dev branch so the next batch branches from a consistent state.
+
+### 4f — Proceed to next batch
+
+Repeat steps 4a–4e for the next batch. Independent issues in later batches are attempted even if unrelated issues have failed.
+
+### 4g — Record run outcome
+
+After all batches are processed, record:
+- `succeeded`: issues successfully merged
+- `failed`: issues that could not be implemented
+- `skipped`: issues not attempted due to upstream failures
+
+If `failed` or `skipped` is non-empty, skip Step 5 and go directly to Step 6 (failure report). If all issues succeeded, proceed to Step 5 (QA).
+
+## Step 5 — QA
+
+Only run this step if `failed` and `skipped` are both empty after Step 4. If any issue failed or was skipped, bypass this step entirely and proceed to Step 6 (failure report path).
+
+1. Look for a `Makefile` or `makefile` at the repo root.
+   - If neither exists, emit a warning ("No Makefile found — skipping QA step") and proceed to Step 6 (PR path).
+
+2. Parse the Makefile for target declarations (lines matching `^<target>:`). Check which of the following standard CI targets are present: `test`, `lint`, `build`, `check`.
+   - If none of the four targets are found, emit a warning ("No standard CI targets found in Makefile — skipping QA step") and proceed to Step 6 (PR path).
+
+3. Run each discovered target in order (`test` → `lint` → `build` → `check`, skipping any not present):
+   ```
+   make <target>
+   ```
+
+4. If all targets pass, proceed to Step 6 (PR).
+
+5. If any target fails, record the full failure output and proceed to Step 6 (failure report path).
+
+## Step 6 — Raise a PR or report failures
+
+**Condition**: raise a PR only if ALL of the following are true:
+- Every issue in the execution plan succeeded (none failed or were skipped).
+- QA passed, or QA was skipped because no Makefile targets were detected.
+
+**PR path** (all conditions met): push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 1 — never hardcode `main`) using `gh pr create --base $DEFAULT_BRANCH`. The PR body must:
+- List every implemented issue with a link (e.g. `- Implements #N: <title>`).
+- Note which QA targets ran and passed (or state "QA skipped — no Makefile targets found").
+- Include a brief summary of what was built.
+
+**Failure path** (any issue failed, skipped, or QA failed): do NOT raise a PR. Instead, print a structured failure report:
+
+```
+## Failure report
+
+### Failed issues
+- #N "<title>": <reason for failure>
+
+### Skipped issues
+- #N "<title>": blocked by #M which failed/was skipped
+
+### QA results
+- PASSED: <target-name>
+- FAILED: <target-name>
+  <failure output>
+```
+
+Leave all unmerged sub-branches in place so the user can inspect or retry them.
 
 </what-to-do>
 
 <supporting-info>
+
+## Default branch detection
+
+Use `gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name'` to infer the remote default branch at startup. Store the result as `DEFAULT_BRANCH`. This value is used in two places:
+- Step 1: compare to the current branch; if equal, create and switch to the dev branch before proceeding.
+- Step 6 (PR path): pass as `--base $DEFAULT_BRANCH` to `gh pr create`.
+
+Never hardcode `main` or `master` anywhere in the skill's execution.
 
 ## Blocker detection patterns
 
@@ -122,12 +231,43 @@ Given open issues O and their parsed blocker sets:
 
 > Circular dependency detected. The following issues form a cycle and cannot be ordered: #A, #B, #C. Resolve the blocker references before retrying.
 
+## Sub-branch naming
+
+Each agent works on a sub-branch named `<dev-branch>/<issue-number>-<issue-slug>`.
+
+Slug derivation rules:
+1. Take the issue title.
+2. Lowercase the entire string.
+3. Replace all whitespace sequences with a single hyphen.
+4. Remove all characters that are not alphanumeric or a hyphen.
+5. Trim leading/trailing hyphens.
+
+Examples:
+- Dev branch `feat/oauth`, issue 12 "Add login endpoint" → `feat/oauth/12-add-login-endpoint`
+- Dev branch `refactor/db`, issue 7 "Fix: DB pool leak (critical!)" → `refactor/db/7-fix-db-pool-leak-critical`
+
+## Skip logic
+
+After each batch resolves, evaluate remaining (not-yet-attempted) issues:
+- An issue is **skipped** if ALL of its open blockers are in the `failed` or `skipped` sets.
+- An issue is **not skipped** if it has at least one open blocker that neither failed nor was skipped (it may still appear in a later batch once that blocker is attempted).
+- Independent issues (no blockers, or blockers already in `succeeded`) are never skipped.
+
 ## Merge failure handling
 
-If a worktree branch can't be cleanly merged, run `git merge --abort`, leave the worktree branch in place, and record the failure. Include the skipped issue with branch name in the PR body so the user can resolve manually.
+If a worktree branch produces an unresolvable merge conflict: run `git merge --abort`, leave the sub-branch in place, add the issue to `failed`, and post a failure comment on the issue. Do not raise a PR if any issues remain in `failed` or `skipped`.
+
+## Makefile target detection
+
+To detect which standard CI targets exist in a `Makefile` or `makefile`:
+- Read the file and collect all lines that match the pattern `^<target>:` (target name at the start of the line, followed immediately by a colon).
+- Check for presence of each of the four standard targets: `test`, `lint`, `build`, `check`.
+- Run only those that are present, in the fixed order: `test` → `lint` → `build` → `check`.
+- A target line may have prerequisites or a recipe on the same line (e.g. `test: deps`); only the target name before the colon matters for detection.
+- Phony declarations (`.PHONY: test lint`) do not count as target definitions on their own — the `<target>:` line must also exist.
 
 ## Single-issue mode
 
-If `[issue-number]` is supplied as an argument, skip Step 2's filtering sweep and implement only that issue. Still create the dev branch, merge, and raise a PR.
+If `[issue-number]` is supplied as an argument, skip Step 2's full DAG sweep and implement only that issue directly. Still create the dev branch (using the issue title as the slug source), merge on success, and raise a PR. All batch-loop logic is bypassed.
 
 </supporting-info>
