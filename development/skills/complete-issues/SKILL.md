@@ -16,6 +16,14 @@ If the issue tracker type is already known from earlier in this conversation, sk
 
 If an `[issue-number]` argument was passed, implement only that issue and skip the parallel sweep.
 
+**Default branch detection**: infer the remote default branch:
+```
+DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')
+```
+Store this value — it is used in Step 3 and Step 6.
+
+If the current branch equals `DEFAULT_BRANCH`, create and switch to the dev branch immediately (before Step 2) using the naming logic from Step 3. The skill must never commit directly to the default branch.
+
 ## Step 2 — Build the execution plan
 
 Fetch ALL open issues from the tracker (no pre-filtering).
@@ -40,7 +48,9 @@ If the execution plan is empty (no open issues at all), report that to the user 
 
 ## Step 3 — Create the dev branch
 
-Determine the branch name from the PRD or parent issue title and the nature of the work:
+If the current branch is already a non-default branch (i.e. the early-switch in Step 1 was triggered, or the user was already on a feature branch), treat it as the dev branch and skip creation.
+
+Otherwise, determine the branch name from the PRD or parent issue title and the nature of the work:
 - Derive a `<type>` prefix using conventional commit conventions (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`) based on the issues' labels or content — default to `feat`.
 - Derive a `<prd-name-slug>` from the PRD or parent issue title: lowercase, spaces to hyphens, remove special characters.
 - Branch name: `<type>/<prd-name-slug>` (e.g. `feat/oauth-authentication`, `refactor/payment-pipeline`).
@@ -159,22 +169,45 @@ Only run this step if `failed` and `skipped` are both empty after Step 4. If any
 
 ## Step 6 — Raise a PR or report failures
 
-**If all issues succeeded and QA passed (or was skipped)**:
-Push the dev branch and raise a PR to the main branch using `gh pr create`. The PR body should:
-- List every issue implemented in this run with a link to each
-- Include a brief summary of what was built
+**Condition**: raise a PR only if ALL of the following are true:
+- Every issue in the execution plan succeeded (none failed or were skipped).
+- QA passed, or QA was skipped because no Makefile targets were detected.
 
-**If any issues failed, were skipped, or QA failed**:
-Do not raise a PR. Report to the user:
-- `succeeded`: list of issues merged into dev (with branch names)
-- `failed`: list of issues that failed (with sub-branch names left in place and failure reasons)
-- `skipped`: list of issues not attempted (with the upstream failed blockers that caused the skip)
-- QA failures: which targets failed and their full output (if applicable)
-- Advise the user to resolve failed sub-branches manually and re-run `/complete-issues` for remaining issues.
+**PR path** (all conditions met): push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 1 — never hardcode `main`) using `gh pr create --base $DEFAULT_BRANCH`. The PR body must:
+- List every implemented issue with a link (e.g. `- Implements #N: <title>`).
+- Note which QA targets ran and passed (or state "QA skipped — no Makefile targets found").
+- Include a brief summary of what was built.
+
+**Failure path** (any issue failed, skipped, or QA failed): do NOT raise a PR. Instead, print a structured failure report:
+
+```
+## Failure report
+
+### Failed issues
+- #N "<title>": <reason for failure>
+
+### Skipped issues
+- #N "<title>": blocked by #M which failed/was skipped
+
+### QA results
+- PASSED: <target-name>
+- FAILED: <target-name>
+  <failure output>
+```
+
+Leave all unmerged sub-branches in place so the user can inspect or retry them.
 
 </what-to-do>
 
 <supporting-info>
+
+## Default branch detection
+
+Use `gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name'` to infer the remote default branch at startup. Store the result as `DEFAULT_BRANCH`. This value is used in two places:
+- Step 1: compare to the current branch; if equal, create and switch to the dev branch before proceeding.
+- Step 6 (PR path): pass as `--base $DEFAULT_BRANCH` to `gh pr create`.
+
+Never hardcode `main` or `master` anywhere in the skill's execution.
 
 ## Blocker detection patterns
 
