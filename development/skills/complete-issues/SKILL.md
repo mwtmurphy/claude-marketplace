@@ -173,9 +173,29 @@ Only run this step if `failed` and `skipped` are both empty after Step 4. If any
 - Every issue in the execution plan succeeded (none failed or were skipped).
 - QA passed, or QA was skipped because no Makefile targets were detected.
 
-**PR path** (all conditions met): push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 1 — never hardcode `main`) using `gh pr create --base $DEFAULT_BRANCH`. The PR body must:
+**PR path** (all conditions met):
+
+### 6a — README update
+
+Before raising the PR, update `README.md` to reflect any user-visible behaviour changes:
+
+1. Check whether `README.md` exists at the repo root.
+   - If it does not exist, record outcome `No README found` and skip to step 4 below.
+
+2. Run `git diff $DEFAULT_BRANCH...<dev-branch>` to get the full diff between the base branch and the dev branch.
+
+3. Read `README.md` and review the diff. Make targeted inline edits to `README.md` to reflect any user-visible behaviour changes introduced by the diff. Leave sections unaffected by the diff untouched. This is a judgement call — if the diff contains no user-visible changes (e.g. pure refactors, internal-only changes, test additions), do not modify `README.md`.
+   - If edits were made: commit them to the dev branch with message `docs: update README for <dev-branch-slug>` (where `<dev-branch-slug>` is the dev branch name with slashes replaced by hyphens). Record outcome `README updated`.
+   - If no edits were needed: record outcome `README unchanged`.
+
+4. Proceed to raise the PR regardless of README outcome.
+
+### 6b — Raise the PR
+
+Push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 1 — never hardcode `main`) using `gh pr create --base $DEFAULT_BRANCH`. The PR body must:
 - List every implemented issue with a link (e.g. `- Implements #N: <title>`).
 - Note which QA targets ran and passed (or state "QA skipped — no Makefile targets found").
+- Note the README outcome: `README updated`, `README unchanged`, or `No README found`.
 - Include a brief summary of what was built.
 
 **Failure path** (any issue failed, skipped, or QA failed): do NOT raise a PR. Instead, print a structured failure report:
