@@ -173,10 +173,32 @@ Only run this step if `failed` and `skipped` are both empty after Step 4. If any
 - Every issue in the execution plan succeeded (none failed or were skipped).
 - QA passed, or QA was skipped because no Makefile targets were detected.
 
-**PR path** (all conditions met): push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 1 — never hardcode `main`) using `gh pr create --base $DEFAULT_BRANCH`. The PR body must:
+**PR path** (all conditions met): push the dev branch, then run the following sub-steps before raising the PR.
+
+### Step 6a — PRD completion detector
+
+Collect the issue numbers resolved in this run (all issues in `succeeded`).
+
+For each resolved issue number, fetch the issue body (`gh issue view <N> --json body --jq '.body'`) and look for a line matching `## Parent` followed (after optional whitespace/newlines) by `#<number>`. Extract the parent PRD number. Issues with no `## Parent` line are skipped.
+
+Deduplicate the collected parent PRD numbers.
+
+For each unique parent PRD number `P`:
+1. Query GitHub for remaining open child issues that reference PRD `P`:
+   ```
+   gh issue list --state open --json number,body --jq '[.[] | select(.body | test("## Parent[\\s\\S]*?#P"))] | length'
+   ```
+   (substitute the actual value of `P` in the query)
+2. If the count is **zero** (all children resolved), record `P` in a `closes_prds` list.
+3. If the count is non-zero, do not add `P` to `closes_prds`.
+
+### Step 6b — Raise the PR
+
+Raise the PR targeting `DEFAULT_BRANCH` (inferred in Step 1 — never hardcode `main`) using `gh pr create --base $DEFAULT_BRANCH`. The PR body must:
 - List every implemented issue with a link (e.g. `- Implements #N: <title>`).
 - Note which QA targets ran and passed (or state "QA skipped — no Makefile targets found").
 - Include a brief summary of what was built.
+- For each PRD number in `closes_prds`, append a `Closes #P` line (one per line).
 
 **Failure path** (any issue failed, skipped, or QA failed): do NOT raise a PR. Instead, print a structured failure report:
 
