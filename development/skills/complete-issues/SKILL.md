@@ -16,11 +16,27 @@ If the issue tracker type is already known from earlier in this conversation, sk
 
 If an `[issue-number]` argument was passed, implement only that issue and skip the parallel sweep.
 
-## Step 2 — Fetch unblocked issues
+## Step 2 — Build the execution plan
 
-Fetch all open issues from the tracker. Filter to issues where all "Blocked by" references are either absent or already closed/complete. These are the issues this run will implement.
+Fetch ALL open issues from the tracker (no pre-filtering).
 
-If no unblocked issues are found, report that to the user and stop.
+For each issue, parse its body for `Blocked by #N` or `Blocked by: #N` references (case-insensitive). Collect these as the issue's blocker set.
+
+Build a dependency DAG:
+- Nodes = all open issues.
+- Directed edge A → B means "A is blocked by B" (B must complete before A).
+- Discard any blocker reference where issue N is already closed/complete — closed issues are treated as already-satisfied and do not create an edge.
+
+Apply Kahn's algorithm to topologically sort the DAG into ordered parallel batches:
+1. Batch 1 = all nodes with in-degree 0 (no remaining open blockers).
+2. Remove batch-1 nodes from the graph; recompute in-degrees.
+3. Batch 2 = new nodes with in-degree 0. Repeat until the graph is empty.
+
+Cycle detection: if after processing all batches there are still nodes remaining in the graph, a circular dependency exists. Surface a clear error listing the issues involved, then stop immediately — do not create any branches or make any changes.
+
+The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). This execution plan drives Steps 3–5.
+
+If the execution plan is empty (no open issues at all), report that to the user and stop.
 
 ## Step 3 — Create the dev branch
 
@@ -34,7 +50,7 @@ Create that branch from the current HEAD and push it to the remote so parallel a
 
 ## Step 4 — Spawn parallel agents
 
-Send a single message with one Agent tool call per unblocked issue. For each:
+Work through batches in order. For each batch, send a single message with one Agent tool call per issue in that batch. Do not start a later batch until all agents in the current batch have completed. For each:
 - Use `isolation: "worktree"` so each agent works on its own isolated branch.
 - Pass a self-contained prompt (see template below) with the full issue body and acceptance criteria. Do not rely on the agent having conversation context.
 - All agents launch in parallel — do not wait for one before starting others.
@@ -86,9 +102,25 @@ Once all agents have been merged (or skipped), push the dev branch and raise a P
 
 ## Blocker detection patterns
 
-- GitHub Issues: look for `Blocked by #N` or `Blocked by: #N` in the issue body; check if issue N is closed
-- TODO.md: look for `**Blocked by:** #N` lines; check if that issue section is marked `[x]` or `[DONE]`
-- Linear: filter for issues with no open blocker relations via the Linear MCP tool or GraphQL API
+- GitHub Issues: scan issue body for `Blocked by #N` or `Blocked by: #N` (case-insensitive, any line); use `gh issue view N` to check if issue N is closed.
+- TODO.md: look for `**Blocked by:** #N` lines; check if that issue section is marked `[x]` or `[DONE]`.
+- Linear: retrieve blocker relations via the Linear MCP tool or GraphQL API; treat completed/cancelled issues as already-satisfied.
+
+## DAG construction and Kahn's algorithm
+
+Given open issues O and their parsed blocker sets:
+
+1. Discard from each blocker set any issue that is closed/complete → remaining set is open_blockers(i).
+2. Build adjacency: for each i, for each b in open_blockers(i), add edge i → b.
+3. Compute in-degree(i) = |open_blockers(i)| for every i in O.
+4. Queue = {i ∈ O | in-degree(i) == 0} → this is batch 1.
+5. For each subsequent batch: remove the previous batch's nodes, decrement in-degrees of their dependents, collect newly-zero-in-degree nodes → next batch.
+6. Repeat until queue is empty.
+7. If len(processed) < len(O), unprocessed nodes form a cycle → error and stop.
+
+## Cycle error format
+
+> Circular dependency detected. The following issues form a cycle and cannot be ordered: #A, #B, #C. Resolve the blocker references before retrying.
 
 ## Merge failure handling
 
