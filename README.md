@@ -1,47 +1,108 @@
-# claude-plugins
+# claude-marketplace
 
 End-to-end feature development workflow for Claude Code.
 
-## Workflow
+## Table of Contents
+
+- [Background](#background)
+- [Install](#install)
+- [Usage](#usage)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Background
+
+The development plugin provides a pipeline of skills that takes a product idea from concept to merged code:
 
 ```
-idea → [research] → [prototype] → PRD → issues → implementation
+create-idea → [create-research] → [create-prototype] → create-prd → create-issues → complete-issues
 ```
 
-## Skills
+Each stage produces a **handover file** in `docs/` that the next stage automatically picks up. Optional stages (research, prototype) are skipped if their handover files are absent.
 
-| Skill | Command | Description |
-|---|---|---|
-| `create-idea` | `/create-idea [idea]` | Stress-test idea against the domain model; writes `docs/ideas/NNNN-slug.md` |
-| `create-research` | `/create-research [idea-file]` | Research the problem space *(coming soon)* |
-| `create-prototype` | `/create-prototype [idea-file]` | Build exploratory code; writes `docs/prototypes/NNNN-slug.md` |
-| `create-prd` | `/create-prd [idea-file]` | Turn idea (+ any research/prototype) into a PRD on the issue tracker |
-| `create-issues` | `/create-issues [issue]` | Break a PRD into vertical-slice issues on the issue tracker |
-| `complete-issues` | `/complete-issues [issue-number]` | Implement all unblocked issues in parallel, merge into a dev branch, raise a PR |
-| `initialise-project` | `/initialise-project` | Initialise project-specific skills and issue tracker configuration |
+## Install
 
-## Typical workflow
-
+```bash
+claude plugin install development@mwtmurphy --scope user
 ```
+
+## Usage
+
+### Typical workflow
+
+```bash
 /initialise-project
-/create-idea my feature concept           # → docs/ideas/0001-my-feature-concept.md
-/create-prototype docs/ideas/0001-my-feature-concept.md   # optional
+/create-idea my feature concept
+# → docs/ideas/0001-my-feature-concept.md
+
+/create-prototype docs/ideas/0001-my-feature-concept.md
+# → docs/prototypes/0001-my-feature-concept.md
+# → docs/prototypes/0001-my-feature-concept-design-proposals.md
+
+/create-prototype docs/ideas/0001-my-feature-concept.md "looks good, I approve"
+# → finalises docs/design-system.md
+
 /create-prd docs/ideas/0001-my-feature-concept.md
 /create-issues
 /complete-issues
 ```
 
-## Autonomous implementation with ralph-loop
+### Skills
 
-After `/create-issues` has populated the issue tracker, hand off to ralph-loop:
+| Skill | Command | Arguments |
+|---|---|---|
+| `create-idea` | `/create-idea` | `[idea]` — optional seed text |
+| `create-research` | `/create-research` | `[idea-file]` — path to idea handover *(coming soon)* |
+| `create-prototype` | `/create-prototype` | `[idea-file]` — path to idea handover<br>`[iteration-request]` — refinement note or approval phrase |
+| `create-prd` | `/create-prd` | `[idea-file]` — path to idea handover |
+| `create-issues` | `/create-issues` | `[idea-file]` — optional, loads prototype context |
+| `complete-issues` | `/complete-issues` | `[issue-number]` — optional, targets a single issue |
+| `initialise-project` | `/initialise-project` | — |
 
-```
-/ralph-loop "Run /complete-issues" --completion-promise "All issues complete." --max-iterations 20
-```
+### Prototype iteration and design system
 
-## Installation
+`create-prototype` supports iterative refinement. Pass an `[iteration-request]` to describe what to change. When the iteration request contains approval language (e.g. `"looks good, I approve"`, `"this is final"`), the skill finalises the prototype: agreed design decisions are written to `docs/design-system.md` and committed.
 
 ```bash
-claude plugin marketplace add https://github.com/mwtmurphy/claude-plugins
-claude plugin install development@mwtmurphy --scope user
+# First run
+/create-prototype docs/ideas/0001-*.md
+
+# Iterate
+/create-prototype docs/ideas/0001-*.md "make the nav collapsible"
+
+# Finalise
+/create-prototype docs/ideas/0001-*.md "perfect, I approve this"
+# → docs/design-system.md updated and committed
 ```
+
+### Implementation agents
+
+`complete-issues` spawns one isolated worktree agent per issue. Each agent implements its issue using a **TDD red-green-refactor** loop:
+
+```
+For each acceptance criterion:
+  RED   → write one failing test (public interface only)
+  GREEN → write minimal code to pass
+Repeat for next criterion.
+
+After all criteria pass:
+  REFACTOR → extract duplication, deepen interfaces, run full suite after each step.
+```
+
+For issues with UI-related content, agents also receive the contents of `docs/design-system.md` (if it exists) as a design constraint.
+
+| Skill | Sub-agents spawned |
+|---|---|
+| `create-idea` | Invokes `grill-with-docs` skill (grilling session against domain model + ADRs) |
+| `create-prototype` | Prototype agent (invokes built-in `prototype` skill); design review agent (writes design proposals) |
+| `create-prd` | Invokes `to-prd` skill |
+| `create-issues` | Invokes `to-issues` skill |
+| `complete-issues` | One worktree agent per issue (parallel, TDD loop) |
+
+## Contributing
+
+Open an issue or pull request on [GitHub](https://github.com/mwtmurphy/claude-plugins).
+
+## License
+
+MIT © mwtmurphy
