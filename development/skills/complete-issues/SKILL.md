@@ -79,6 +79,8 @@ Where `<issue-slug>` = issue title lowercased, spaces replaced with hyphens, spe
 
 ### 4c — Spawn agents in parallel
 
+Before building agent prompts: check whether `docs/design-system.md` exists at the repo root. If it does, read its full content and store it as `$DESIGN_SYSTEM`. If it does not exist, `$DESIGN_SYSTEM` is empty.
+
 Send a single message with one Agent tool call per issue in the filtered batch. For each:
 - Use `isolation: "worktree"` so each agent works on its own isolated branch.
 - The agent's worktree branch must be set to the sub-branch name derived in 4b.
@@ -98,18 +100,30 @@ Communicate in caveman mode throughout: terse, no filler, full technical accurac
 Your worktree sub-branch is: <sub-branch-name>
 All your commits must land on this branch.
 
+## Design system
+<Paste the full content of $DESIGN_SYSTEM here ONLY if $DESIGN_SYSTEM is non-empty AND the issue title, body, or labels contain any of these keywords: ui, frontend, design, component, layout, style, colour, color, theme, screen, page, view, button, form, modal, nav, sidebar, header, footer. Otherwise omit this section entirely.>
+
+When this section is present: follow the design system rules for all UI changes. Do not introduce colours, spacing, typography, or component patterns not already in the design system unless the acceptance criteria explicitly require it.
+
 ## Instructions
 
-The acceptance criteria above are the ground truth — trust them; do not re-scope.
+The acceptance criteria above are the ground truth — treat each criterion as a behavior to prove with a test.
 
-Loop:
-1. Implement the changes needed to satisfy the acceptance criteria.
-2. Run the project's test suite.
-3. If any tests fail, fix them and return to step 1.
-4. If all tests pass, commit with a conventional commit message referencing the issue number.
-5. Output `<promise>DONE</promise>`.
+**Do not write all tests first.** Work in vertical slices — one criterion at a time.
 
-Do not output the completion promise until all tests pass.
+Loop per acceptance criterion:
+1. RED: Write one failing test that verifies this criterion through the public interface only.
+2. Confirm the test fails for the right reason (not an error — a genuine assertion failure).
+3. GREEN: Write the minimal code needed to pass this test. No speculative features.
+4. Verify the test passes and no existing tests regressed.
+5. Advance to the next criterion and repeat from step 1.
+
+After all criteria have a passing test:
+6. REFACTOR: Extract duplication, simplify, deepen interfaces. Run the full test suite after each refactor step. Never refactor while any test is red.
+7. Once all tests pass after refactor, commit with a conventional commit message referencing the issue number.
+8. Output `<promise>DONE</promise>`.
+
+Do not output the completion promise until every criterion has a passing test and the full suite is green.
 Do not implement anything outside this issue's scope.
 ```
 

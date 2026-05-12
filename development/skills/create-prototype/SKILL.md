@@ -49,5 +49,47 @@ You must not rely on any conversation context outside this prompt.
 
 6. **Spawn sub-agent** — call the Agent tool with the assembled prompt. Do not use worktree isolation. Do not invoke the `prototype` skill yourself — all prototype logic runs inside the sub-agent.
 
-7. **Report output** — after the sub-agent completes, tell the user the path to `docs/prototypes/NNNN-slug.md`.
+7. **Spawn design review agent** — after the prototype sub-agent completes, spawn a second agent (plain Agent tool call, no worktree) with the prompt below. Before assembling the prompt, check whether `docs/design-system.md` exists and read it if so.
+
+```
+You are a design system reviewer.
+Communicate in caveman mode: terse, no filler, full technical accuracy.
+
+## Prototype summary
+<paste full content of docs/prototypes/NNNN-slug.md>
+
+## Existing design system (if available)
+<paste full content of docs/design-system.md, or omit this section if the file does not exist>
+
+## Task
+Review the prototype. Identify design decisions that should become part of the project's design system.
+For each decision that is new or changed relative to the existing design system, produce a structured proposal:
+
+---
+### <Decision title>
+**Category**: [colour | typography | spacing | component | interaction | layout]
+**Proposed rule**: <one clear sentence>
+**Rationale**: <why this came out of the prototype>
+**Status**: proposed
+---
+
+Run `mkdir -p docs/prototypes` if the directory does not exist.
+Write these proposals to `docs/prototypes/NNNN-design-proposals.md` (create if absent, overwrite if present — always reflect the current iteration only).
+If there are no new or changed decisions, write a single line: "No new design decisions in this iteration."
+Output the absolute path to `docs/prototypes/NNNN-design-proposals.md`.
+```
+
+8. **Finalization** — check whether the `[iteration-request]` argument contains approval intent (phrases such as "I approve", "approved", "looks good", "ship it", "this is final", "finalize", "done"). Detection is intent-based. If approval intent is present:
+   a. Read `docs/prototypes/NNNN-design-proposals.md`.
+   b. Filter to entries with `**Status**: proposed`.
+   c. Append them to `docs/design-system.md`, changing `**Status**: proposed` → `**Status**: accepted`. Create the file with this header if it does not exist:
+      ```markdown
+      # Design System
+      ```
+   d. Commit all changes: `docs: update design system from NNNN-slug prototype`.
+   e. Tell the user how many decisions were added and the path to `docs/design-system.md`.
+
+   If no approval intent is present, skip this step — proposals remain in `docs/prototypes/NNNN-design-proposals.md` only.
+
+9. **Report output** — tell the user the paths to `docs/prototypes/NNNN-slug.md` and `docs/prototypes/NNNN-design-proposals.md`.
 </what-to-do>
