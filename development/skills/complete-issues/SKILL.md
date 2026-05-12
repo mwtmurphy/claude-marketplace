@@ -192,7 +192,7 @@ Before raising the PR, update `README.md` to reflect any user-visible behaviour 
 
 ### 6b — Version bump
 
-Read and apply a semver bump to `development/.claude-plugin/plugin.json`.
+Discover all version files in the repo, filter to those touched by the diff, and apply a semver bump to each.
 
 **Determine bump type** (evaluate in priority order):
 
@@ -203,18 +203,45 @@ Read and apply a semver bump to `development/.claude-plugin/plugin.json`.
 
 When issues of mixed severity are present, use the highest (major > minor > patch).
 
+**Discover version files:**
+
+Recursively scan the repo for the following files, excluding `.git/` and any worktree directories (paths containing `.claude/worktrees/`):
+
+| Filename | Match condition | Format | Version field |
+|----------|----------------|--------|---------------|
+| `plugin.json` | Must be inside a directory named `.claude-plugin` | JSON | `"version"` key |
+| `pyproject.toml` | Any location | TOML | `version = "..."` under `[project]` |
+| `package.json` | Any location | JSON | `"version"` key |
+| `Cargo.toml` | Any location | TOML | `version = "..."` under `[package]` |
+| `version.txt` | Any location | Plain text | entire file content |
+
+Collect all matches as candidates. If no candidates are found: record outcome `Version bump skipped — no version file found` and proceed to step 6c without committing.
+
+**Filter by directory scope:**
+
+Run `git diff $DEFAULT_BRANCH...<dev-branch> --name-only` to get the list of changed file paths.
+
+For each candidate at path `<dir>/<filename>`, its **directory scope** is `<dir>` and all subdirectories. A candidate is **in scope** if at least one changed file path starts with `<dir>/`. Root-level candidates (where `<dir>` is the repo root) are in scope whenever at least one file changed.
+
+Discard out-of-scope candidates. If none remain: record outcome `Version bump skipped — no changed files in scope of any version file` and proceed to step 6c without committing.
+
 **Execution:**
 
-1. Read the current version string from `development/.claude-plugin/plugin.json` (key: `"version"`).
-2. Parse as `MAJOR.MINOR.PATCH`.
-3. If bump type is **skip**: record outcome `Version bump skipped` and proceed to step 6c without modifying the file.
-4. Otherwise apply the bump — increment the target segment and zero lower segments:
-   - major: `MAJOR+1.0.0`
-   - minor: `MAJOR.MINOR+1.0`
-   - patch: `MAJOR.MINOR.PATCH+1`
-5. Write the new version string back to `development/.claude-plugin/plugin.json` (only the `"version"` field value changes; preserve all other content and formatting).
-6. Commit to the dev branch: `chore: bump version to <new-version>`
-7. Record outcome: `Version bumped: <old> → <new> (<bump-type>)`
+1. If bump type is **skip**: record outcome `Version bump skipped` and proceed to step 6c without modifying any file.
+2. Otherwise, for each in-scope version file:
+   - Read the current version string using the format-appropriate method above.
+   - Parse as `MAJOR.MINOR.PATCH`.
+   - Apply the bump — increment the target segment and zero lower segments:
+     - major: `MAJOR+1.0.0`
+     - minor: `MAJOR.MINOR+1.0`
+     - patch: `MAJOR.MINOR.PATCH+1`
+   - Write the new version string back (only the version field changes; preserve all other content and formatting).
+3. Make a single commit to the dev branch covering all updated files: `chore: bump version to <new-version>`
+4. Record outcome:
+   ```
+   Version bumped: <old> → <new> (<bump-type>)
+   Files updated: <file1>, <file2>, ...
+   ```
 
 ### 6c — PRD completion detector
 
