@@ -5,7 +5,22 @@ argument-hint: [--test] [idea]
 ---
 
 <what-to-do>
-1. Invoke the `grill-with-docs` skill using the Skill tool to run the grilling session. Prepend this framing to whatever the user passed in:
+1. Invoke the `grill-with-docs` skill using the Skill tool to run the grilling session. First detect **sandbox mode**: if the user's argument begins with the token `--test` (with or without surrounding whitespace), strip `--test` from the argument before grilling and treat sandbox mode as active for the rest of this skill (also see Step 4).
+
+   Prepend the following framing to the (post-strip) argument before passing it to grilling.
+
+   **If sandbox mode is active, prepend this TEST MODE block first:**
+
+   > TEST MODE ACTIVE — this is a sandboxed run. Any file writes you would normally make to real project paths must be redirected to a mirror under `tmp/` relative to the current working directory:
+   > - `CONTEXT.md` → `tmp/CONTEXT.md`
+   > - `CONTEXT-MAP.md` → `tmp/CONTEXT-MAP.md`
+   > - `docs/adr/<file>.md` → `tmp/docs/adr/<file>.md`
+   > - `src/<context>/CONTEXT.md` → `tmp/src/<context>/CONTEXT.md`
+   > - `src/<context>/docs/adr/<file>.md` → `tmp/src/<context>/docs/adr/<file>.md`
+   >
+   > Create parent directories as needed. Do not modify any file outside `tmp/`.
+
+   **Always prepend this sizing-constraint block (after the TEST MODE block if present):**
 
    > Sizing constraint: each crystallised slice this grilling produces should be sized so its downstream PRD yields **3–7 vertical-slice issues, each ~100–400 changed lines, each one-shottable by a fresh Claude Code session in under ~60 min of agent time**. If the idea naturally spans more than one such slice (i.e. each could ship and deliver user-visible value without the others), surface that during grilling rather than compressing them into one.
 
@@ -29,7 +44,7 @@ argument-hint: [--test] [idea]
 
 4. Write one handover document per confirmed slice.
 
-   **Sandbox mode**: if the user's argument begins with the token `--test` (with or without surrounding whitespace), strip `--test` from the argument before grilling, and set the target directory to `tmp/handover/` (relative to the current working directory) for all writes in this step. Otherwise the target is `docs/ideas/`. Sandbox mode does not affect grilling, slice identification, user confirmation, frontmatter, numbering, slug derivation, or `depends_on` semantics — only the write location.
+   **Sandbox mode**: if sandbox mode was detected in Step 1, set the target directory to `tmp/docs/handover/` (relative to the current working directory) for all writes in this step. Otherwise the target is `docs/ideas/`. Sandbox mode does not affect slice identification, user confirmation, frontmatter, numbering, slug derivation, or `depends_on` semantics — only the write location for handover files (this step) and the redirect framing prepended to grilling (Step 1).
 
    a. Use Bash to list `<target>` (create with `mkdir -p <target>` if it does not exist).
    b. Find the highest existing `NNNN-` prefix in `<target>`. Allocate N sequential prefixes by incrementing from there (zero-padded to 4 digits). If no files exist, start at `0001`.
