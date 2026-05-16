@@ -88,10 +88,6 @@ Each handover doc should yield a PRD downstream containing **3–7 vertical-slic
 **Vertical slices are non-negotiable for agents.** A human can hold a horizontal layer in their head and integrate later. An agent in one context cannot.
 - [Matt Pocock — Tracer Bullets](https://www.aihero.dev/tracer-bullets)
 
-### Worked example (cautionary)
-
-[`docs/ideas/0004-development-skills-prototype-fidelity-versioning-qa.md`](../docs/ideas/0004-development-skills-prototype-fidelity-versioning-qa.md) bundles three independent fixes (prototype-fidelity, auto-versioning, QA hardening) into one handover. Under the current skill that same input would be proposed as three separate slices, since each ships value without the others.
-
 ### Dependencies between slices
 
 When one slice genuinely cannot ship before another, the dependent doc records the constraint in frontmatter:
