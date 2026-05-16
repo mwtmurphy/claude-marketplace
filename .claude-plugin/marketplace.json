@@ -11,7 +11,7 @@
       "description": "End-to-end feature development workflow: idea → PRD → issues → parallel implementation.",
       "category": "development",
       "source": "./development",
-      "homepage": "https://github.com/mwtmurphy/claude-plugins"
+      "homepage": "https://github.com/mwtmurphy/claude-marketplace"
     }
   ]
 }

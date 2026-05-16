@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues live in GitHub Issues on `mwtmurphy/claude-plugins`. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `mwtmurphy/claude-marketplace`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
