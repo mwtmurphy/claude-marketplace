@@ -140,7 +140,7 @@ After the branch merges and you run `claude plugin install --update`, `/create-i
 
 ## Contributing
 
-Open an issue or pull request on [GitHub](https://github.com/mwtmurphy/claude-plugins).
+Open an issue or pull request on [GitHub](https://github.com/mwtmurphy/claude-marketplace).
 
 ## License
 
