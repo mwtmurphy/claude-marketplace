@@ -1,7 +1,7 @@
 ---
 name: create-idea
 description: Stress-test an idea against the domain model with a grilling session, then save the crystallised output as one or more numbered handover documents (one per independently-shippable slice).
-argument-hint: [idea]
+argument-hint: [--test] [idea]
 ---
 
 <what-to-do>
@@ -27,11 +27,14 @@ argument-hint: [idea]
 
    Only proceed after the user confirms. If they describe a different split, restate the new slice list back to them via a second `AskUserQuestion` and confirm before writing files.
 
-4. Write one handover document per confirmed slice:
-   a. Use Bash to list `docs/ideas/` (create the directory with `mkdir -p docs/ideas` if it does not exist).
-   b. Find the highest existing `NNNN-` prefix. Allocate N sequential prefixes by incrementing from there (zero-padded to 4 digits). If no files exist, start at `0001`.
+4. Write one handover document per confirmed slice.
+
+   **Sandbox mode**: if the user's argument begins with the token `--test` (with or without surrounding whitespace), strip `--test` from the argument before grilling, and set the target directory to `tmp/handover/` (relative to the current working directory) for all writes in this step. Otherwise the target is `docs/ideas/`. Sandbox mode does not affect grilling, slice identification, user confirmation, frontmatter, numbering, slug derivation, or `depends_on` semantics — only the write location.
+
+   a. Use Bash to list `<target>` (create with `mkdir -p <target>` if it does not exist).
+   b. Find the highest existing `NNNN-` prefix in `<target>`. Allocate N sequential prefixes by incrementing from there (zero-padded to 4 digits). If no files exist, start at `0001`.
    c. For each slice, derive a kebab-case slug from its confirmed title (lowercase, spaces → hyphens, remove special characters).
-   d. Write each `docs/ideas/NNNN-slug.md` with this structure:
+   d. Write each `<target>/NNNN-slug.md` with this structure:
 
 ```markdown
 ---
