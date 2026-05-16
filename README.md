@@ -7,6 +7,7 @@ End-to-end feature development workflow for Claude Code.
 - [Background](#background)
 - [Install](#install)
 - [Usage](#usage)
+- [Testing skill edits locally](#testing-skill-edits-locally)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -98,6 +99,44 @@ For issues with UI-related content, agents also receive the contents of `docs/de
 | `create-prd` | Invokes `to-prd` skill |
 | `create-issues` | Invokes `to-issues` skill |
 | `complete-issues` | One worktree agent per issue (parallel, TDD loop) |
+
+## Testing skill edits locally
+
+`/create-idea --test "<idea>"` writes handover docs to `tmp/handover/` (gitignored) instead of `docs/ideas/`. Real handover files are untouched. Cleanup is `rm -rf tmp/handover/`. Useful both for pre-merge validation of skill edits and for one-off "what would `/create-idea` produce for this idea?" experiments.
+
+### Pre-merge: testing a branch's edit
+
+`/create-idea` runs from the plugin cache at `~/.claude/plugins/cache/...`, which holds the last-installed version — **not your working tree**. To exercise a branch's edit before merging, ask Claude to read the branch's `SKILL.md` directly instead of invoking the slash command.
+
+In a fresh Claude session at the branch's checkout, paste:
+
+```
+Read development/skills/create-idea/SKILL.md and execute its instructions
+inline (do not invoke /create-idea — that runs the installed cached version,
+not this branch's edit). Pass --test so output lands in tmp/handover/.
+
+Test idea: "--test Three independent improvements to the development pipeline:
+(1) add a --dry-run flag to complete-issues, (2) emit a JSON summary of
+created issues from create-issues, (3) cache prototype design proposals
+to skip re-running unchanged sections."
+
+When the skill reaches its AskUserQuestion step, confirm the proposed split.
+```
+
+**Expected:** 3 files in `tmp/handover/` with sequential `0001-`, `0002-`, `0003-` prefixes, no `depends_on` on any (the three fixes are independent), and each Summary scoped to one slice.
+
+**Cleanup:** `rm -rf tmp/handover/`.
+
+### Variant scenarios
+
+Swap the test idea in the prompt above:
+
+- **Single-slice regression** — `"--test Add a --dry-run flag to complete-issues that prints planned actions without spawning agents."` → expect 1 file, no split confirmation fires.
+- **Dependency** — `"--test Migrate the issue tracker storage from SQLite to Postgres, then backfill historical data from the SQLite snapshot."` → expect 2 files; the migration one has `depends_on: [0001-<slug>]` in frontmatter.
+
+### Post-merge
+
+After the branch merges and you run `claude plugin install --update`, `/create-idea --test "<idea>"` works as a normal slash command — no inline-read needed.
 
 ## Contributing
 
