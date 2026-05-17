@@ -1,13 +1,13 @@
 ---
 name: create-idea
 description: Stress-test an idea against the domain model with a grilling session, then save the crystallised output as one or more numbered handover documents (one per independently-shippable slice).
-argument-hint: [--test] [idea]
+argument-hint: "[--test] [idea]"
 ---
 
 <what-to-do>
-1. Invoke the `grill-with-docs` skill using the Skill tool to run the grilling session. First detect **sandbox mode**: if the user's argument begins with the token `--test` (with or without surrounding whitespace), strip `--test` from the argument before grilling and treat sandbox mode as active for the rest of this skill (also see Step 4).
+1. Run a grilling session against the user's idea, following the instructions in [`./grilling-reference.md`](./grilling-reference.md). First detect **sandbox mode**: if the user's argument begins with the token `--test` (with or without surrounding whitespace), strip `--test` from the argument before grilling and treat sandbox mode as active for the rest of this skill (also see Step 4).
 
-   Prepend the following framing to the (post-strip) argument before passing it to grilling.
+   Prepend the following framing to the (post-strip) idea before opening the grilling session.
 
    **If sandbox mode is active, prepend this TEST MODE block first:**
 

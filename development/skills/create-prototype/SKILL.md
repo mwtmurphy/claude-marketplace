@@ -1,7 +1,7 @@
 ---
 name: create-prototype
 description: Build a throwaway prototype for an idea. Requires a docs/ideas/ handover file. Automatically pulls in linked research if it exists.
-argument-hint: [idea-file] [iteration-request]
+argument-hint: "[idea-file] [iteration-request]"
 ---
 
 <what-to-do>
@@ -17,7 +17,7 @@ argument-hint: [idea-file] [iteration-request]
    - **Prior prototype**: check whether any file matching `docs/prototypes/NNNN-*` exists. If it does, read it.
    - **Iteration request**: if a second argument was provided after the idea file path, treat it as the user's iteration request.
 
-5. **Build sub-agent prompt** — assemble a self-contained prompt using the template below. Fill in every section with the content gathered above. Omit `<prior-prototype>` and `<iteration-request>` sections entirely on first run (when no prior prototype exists and no iteration request was given).
+5. **Build sub-agent prompt** — first read the sibling file [`./prototype-reference.md`](./prototype-reference.md) (it holds the full prototype guidance). Then assemble a self-contained prompt using the template below. Fill in every section with the content gathered above; in particular, paste the full content of `prototype-reference.md` into the `## Prototype instructions` section so the sub-agent does not need to look anywhere else. Omit `<prior-prototype>` and `<iteration-request>` sections entirely on first run (when no prior prototype exists and no iteration request was given).
 
 ```
 You are building a throwaway prototype for a product idea.
@@ -34,11 +34,14 @@ You are building a throwaway prototype for a product idea.
 ## Iteration request (if provided)
 <paste the user's iteration request here, or omit this section if this is a first run>
 
+## Prototype instructions
+<paste the full content of development/skills/create-prototype/prototype-reference.md here>
+
 ## Instructions
 
 You must not rely on any conversation context outside this prompt.
 
-1. Invoke the `prototype` skill using the Skill tool, seeding it with the idea summary, open questions, research findings (if provided), and prior prototype state (if provided). If an iteration request was provided, include it when seeding the prototype skill.
+1. Build the throwaway prototype by following the "## Prototype instructions" section above end-to-end. Seed yourself with the idea summary, open questions, research findings (if provided), and prior prototype state (if provided). If an iteration request was provided, treat it as the refinement target for this iteration.
 
 2. After the prototype session completes, run `mkdir -p docs/prototypes` if the directory does not exist.
 
@@ -47,7 +50,7 @@ You must not rely on any conversation context outside this prompt.
 4. Output the absolute path to `docs/prototypes/NNNN-slug.md`.
 ```
 
-6. **Spawn sub-agent** — call the Agent tool with the assembled prompt. Do not use worktree isolation. Do not invoke the `prototype` skill yourself — all prototype logic runs inside the sub-agent.
+6. **Spawn sub-agent** — call the Agent tool with the assembled prompt. Do not use worktree isolation. The sub-agent runs the prototype work itself using the inlined instructions; do not perform the prototype yourself in the main thread.
 
 7. **Spawn design review agent** — after the prototype sub-agent completes, spawn a second agent (plain Agent tool call, no worktree) with the prompt below. Before assembling the prompt, check whether `docs/design-system.md` exists and read it if so.
 
