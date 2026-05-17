@@ -94,10 +94,10 @@ For issues with UI-related content, agents also receive the contents of `docs/de
 
 | Skill | Sub-agents spawned |
 |---|---|
-| `create-idea` | Invokes `grill-with-docs` skill (grilling session against domain model + ADRs) |
-| `create-prototype` | Prototype agent (invokes built-in `prototype` skill); design review agent (writes design proposals) |
-| `create-prd` | Invokes `to-prd` skill |
-| `create-issues` | Invokes `to-issues` skill |
+| `create-idea` | None — runs the grilling session in-thread against domain model + ADRs |
+| `create-prototype` | Prototype agent (runs vendored prototype guidance in an isolated context); design review agent (writes design proposals) |
+| `create-prd` | None — synthesises the PRD in-thread |
+| `create-issues` | None — drafts and publishes the issues in-thread |
 | `complete-issues` | One worktree agent per issue (parallel, TDD loop) |
 
 ## Testing skill edits locally
