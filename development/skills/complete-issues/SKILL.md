@@ -58,6 +58,8 @@ Otherwise, determine the branch name from the PRD or parent issue title and the 
 
 Create that branch from the current HEAD and push it to the remote so parallel agents have a shared merge target.
 
+After the branch is pushed, capture the dev-branch HEAD SHA: run `git rev-parse HEAD` and remember the value as `dev_branch_sha`. This value is the ground truth for "what every agent in the next batch must branch from"; it is refreshed after every successful merge in Step 4e.
+
 ## Step 4 — Batch execution loop
 
 **Orchestrator memory discipline.** This skill runs long. To prevent context bloat, between batches keep only one line per completed agent — `#<issue>: DONE @ <sha>` for successes or `#<issue>: FAILED — <reason>` for failures. Drop sub-agent prompt bodies, sub-agent transcripts, intermediate QA output, and full document substitutions once they are no longer needed.
@@ -103,6 +105,10 @@ Communicate in caveman mode throughout: terse, no filler, full technical accurac
 Your worktree sub-branch is: <sub-branch-name>
 All your commits must land on this branch.
 
+## Base SHA
+
+The dev branch's current HEAD is `<dev_branch_sha>`. Before your first commit, run `git log --oneline -3` and confirm your worktree starts from this SHA (or a descendant of it). If it does not, halt immediately and output `<promise>FAILED: wrong base — expected <dev_branch_sha>, got $(git rev-parse HEAD)</promise>`. Do not attempt to rebase or cherry-pick — failure surfaces back to the orchestrator for retry.
+
 ## Design system
 <Paste the full content of $DESIGN_SYSTEM here ONLY if $DESIGN_SYSTEM is non-empty AND the issue title, body, or labels contain any of these keywords: ui, frontend, design, component, layout, style, colour, color, theme, screen, page, view, button, form, modal, nav, sidebar, header, footer. Otherwise omit this section entirely.>
 
@@ -139,11 +145,12 @@ Wait for all agents in the batch to finish before proceeding.
 For each agent that completed:
 
 **Success** (agent output `<promise>DONE</promise>` and tests passed):
-1. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)"`
-2. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
-3. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
-4. Add to `succeeded`.
-5. Capture the merged commit SHA (`git rev-parse HEAD` after the merge) and record it as `#<issue>: DONE @ <sha>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record and the merged SHA carry forward.
+1. Verify the sub-branch is up-to-date with the dev branch: `git merge-base --is-ancestor <dev_branch_sha> <sub-branch>`. If the command exits non-zero, the agent branched off a stale base. Treat this issue as **failed** (apply the Failure handling below). Do not attempt to rebase — the failure surfaces for re-dispatch (future F17 will hook a retry here).
+2. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)"`
+3. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
+4. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
+5. Add to `succeeded`.
+6. Capture the merged commit SHA (`git rev-parse HEAD` after the merge) and record it as `#<issue>: DONE @ <sha>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record and the merged SHA carry forward.
 
 **Failure** (agent did not output `<promise>DONE</promise>`, tests failed, or unresolvable merge conflict):
 1. Leave the sub-branch in place — do not delete it.
@@ -153,6 +160,8 @@ For each agent that completed:
 5. Record the failure as `#<issue>: FAILED — <brief reason>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record carries forward.
 
 After processing all agents in the batch, push the dev branch so the next batch branches from a consistent state.
+
+After the push, refresh `dev_branch_sha = $(git rev-parse HEAD)`. The next batch sees this updated SHA.
 
 ### 4f — Proceed to next batch
 
