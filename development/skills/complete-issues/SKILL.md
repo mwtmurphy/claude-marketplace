@@ -60,6 +60,8 @@ Create that branch from the current HEAD and push it to the remote so parallel a
 
 ## Step 4 — Batch execution loop
 
+**Orchestrator memory discipline.** This skill runs long. To prevent context bloat, between batches keep only one line per completed agent — `#<issue>: DONE @ <sha>` for successes or `#<issue>: FAILED — <reason>` for failures. Drop sub-agent prompt bodies, sub-agent transcripts, intermediate QA output, and full document substitutions once they are no longer needed.
+
 Maintain three sets across all batches: `succeeded` (issue numbers), `failed` (issue numbers), `skipped` (issue numbers).
 
 For each batch in the execution plan (in order):
@@ -85,6 +87,7 @@ Send a single message with one Agent tool call per issue in the filtered batch. 
 - Use `isolation: "worktree"` so each agent works on its own isolated branch.
 - The agent's worktree branch must be set to the sub-branch name derived in 4b.
 - Pass a self-contained prompt (see template below) with the full issue body, acceptance criteria, and the sub-branch name. Do not rely on the agent having conversation context.
+- Large reference documents (design system, style guides, ADR indexes, schema dumps) must be **referenced by path**, not inlined into the prompt. Instruct the agent to `Read <path>` when it needs the content. Only short, issue-specific context (the issue body, acceptance criteria, sub-branch name, base SHA) is acceptable to inline.
 - All agents in the batch launch in parallel — do not wait for one before starting others.
 
 ### Agent prompt template
@@ -140,12 +143,14 @@ For each agent that completed:
 2. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
 3. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
 4. Add to `succeeded`.
+5. Capture the merged commit SHA (`git rev-parse HEAD` after the merge) and record it as `#<issue>: DONE @ <sha>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record and the merged SHA carry forward.
 
 **Failure** (agent did not output `<promise>DONE</promise>`, tests failed, or unresolvable merge conflict):
 1. Leave the sub-branch in place — do not delete it.
 2. Post a comment on the issue: "Implementation failed. Sub-branch `<sub-branch>` left in place for manual resolution. Reason: <brief description of failure>."
 3. Do not close the issue.
 4. Add to `failed`.
+5. Record the failure as `#<issue>: FAILED — <brief reason>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record carries forward.
 
 After processing all agents in the batch, push the dev branch so the next batch branches from a consistent state.
 
