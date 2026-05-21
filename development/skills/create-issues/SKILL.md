@@ -64,5 +64,15 @@ argument-hint: [idea-file]
 
       Or "None - can start immediately" if no blockers.
 
+      ## Files likely touched
+
+      A short list of file paths or glob patterns this slice is expected to modify. Used downstream by `/development:complete-issues` to detect parallel-agent conflicts before they happen. Example:
+
+      - `frontend/src/components/PartyList.tsx`
+      - `frontend/src/components/PartyList.test.tsx`
+      - `frontend/src/types/party.ts`
+
+      If genuinely unknown, write `- unknown` — the downstream pre-flight will degrade to a warning rather than block.
+
       </issue-template>
 </what-to-do>

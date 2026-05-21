@@ -46,6 +46,16 @@ The result is an ordered list of batches (e.g. `[[#3, #5], [#7], [#2, #9]]`). Th
 
 If the execution plan is empty (no open issues at all), report that to the user and stop.
 
+### 2a — File-overlap pre-flight
+
+For each batch produced by Kahn's algorithm, inspect every issue's `## Files likely touched` section. Build a per-issue file set (paths or glob patterns; treat globs as wildcard matchers — a pair overlaps if any concrete path matches both).
+
+- **No overlap.** Keep the batch as-is.
+- **Overlap detected.** Split the batch into serial mini-batches: group non-overlapping issues into the first mini-batch, push each conflicting issue into its own subsequent mini-batch. Preserve original DAG order within mini-batches. Mini-batches execute sequentially (mini-batch 2 starts only after mini-batch 1's merges in Step 4e). The orchestrator treats each mini-batch as a normal batch for the rest of the loop.
+- **Missing section.** If any issue in the batch lacks a `## Files likely touched` section, or contains `- unknown`, emit a warning ("Issue #N has no files-likely-touched declaration; cannot pre-flight overlap. Proceeding optimistically.") and keep the batch as-is. Do not block on this — older issues won't have the section.
+
+The pre-flight runs once at the end of Step 2 and rewrites the execution plan accordingly. From Step 3 onward the rest of the skill is unchanged — it sees a longer list of (potentially smaller) batches and processes them in order. The Step 4e `is-ancestor` check (added by F01) still applies per mini-batch, so a mini-batch 2 issue branching off a pre-mini-batch-1 SHA is correctly rejected.
+
 ## Step 3 — Create the dev branch
 
 If the current branch is already a non-default branch (i.e. the early-switch in Step 1 was triggered, or the user was already on a feature branch), treat it as the dev branch and skip creation.
