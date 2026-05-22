@@ -74,6 +74,8 @@ After the branch is pushed, capture the dev-branch HEAD SHA: run `git rev-parse 
 
 **Orchestrator memory discipline.** This skill runs long. To prevent context bloat, between batches keep only one line per completed agent — `#<issue>: DONE @ <sha>` for successes or `#<issue>: FAILED — <reason>` for failures. Drop sub-agent prompt bodies, sub-agent transcripts, intermediate QA output, and full document substitutions once they are no longer needed.
 
+**Commit authorship invariant.** Every commit this skill creates — merge commits in Step 4e, README updates in Step 6a, version bumps in Step 6b — must carry the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer. Use multi-`-m` form so git renders the trailer in the commit body (`-m "<headline>" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`).
+
 Maintain three sets across all batches: `succeeded` (issue numbers), `failed` (issue numbers), `skipped` (issue numbers).
 
 For each batch in the execution plan (in order):
@@ -156,7 +158,7 @@ For each agent that completed:
 
 **Success** (agent output `<promise>DONE</promise>` and tests passed):
 1. Verify the sub-branch is up-to-date with the dev branch: `git merge-base --is-ancestor <dev_branch_sha> <sub-branch>`. If the command exits non-zero, the agent branched off a stale base. Treat this issue as **failed** (apply the Failure handling below). Do not attempt to rebase — transient base-SHA failures are caught and retried by 4e2.
-2. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)"`
+2. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`
 3. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
 4. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
 5. Add to `succeeded`.
@@ -249,7 +251,7 @@ Before raising the PR, update `README.md` to reflect any user-visible behaviour 
 2. Run `git diff $DEFAULT_BRANCH...<dev-branch>` to get the full diff between the base branch and the dev branch.
 
 3. Read `README.md` and review the diff. Make targeted inline edits to `README.md` to reflect any user-visible behaviour changes introduced by the diff. Leave sections unaffected by the diff untouched. This is a judgement call — if the diff contains no user-visible changes (e.g. pure refactors, internal-only changes, test additions), do not modify `README.md`.
-   - If edits were made: commit them to the dev branch with message `docs: update README for <dev-branch-slug>` (where `<dev-branch-slug>` is the dev branch name with slashes replaced by hyphens). Record outcome `README updated`.
+   - If edits were made: commit them to the dev branch with `git commit -m "docs: update README for <dev-branch-slug>" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"` (where `<dev-branch-slug>` is the dev branch name with slashes replaced by hyphens). Record outcome `README updated`.
    - If no edits were needed: record outcome `README unchanged`.
 
 4. Proceed to step 6b regardless of README outcome.
@@ -300,7 +302,7 @@ Discard out-of-scope candidates. If none remain: record outcome `Version bump sk
      - minor: `MAJOR.MINOR+1.0`
      - patch: `MAJOR.MINOR.PATCH+1`
    - Write the new version string back (only the version field changes; preserve all other content and formatting).
-3. Make a single commit to the dev branch covering all updated files: `chore: bump version to <new-version>`
+3. Make a single commit to the dev branch covering all updated files: `git commit -m "chore: bump version to <new-version>" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`
 4. Record outcome:
    ```
    Version bumped: <old> → <new> (<bump-type>)
