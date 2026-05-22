@@ -155,7 +155,7 @@ Wait for all agents in the batch to finish before proceeding.
 For each agent that completed:
 
 **Success** (agent output `<promise>DONE</promise>` and tests passed):
-1. Verify the sub-branch is up-to-date with the dev branch: `git merge-base --is-ancestor <dev_branch_sha> <sub-branch>`. If the command exits non-zero, the agent branched off a stale base. Treat this issue as **failed** (apply the Failure handling below). Do not attempt to rebase — the failure surfaces for re-dispatch (future F17 will hook a retry here).
+1. Verify the sub-branch is up-to-date with the dev branch: `git merge-base --is-ancestor <dev_branch_sha> <sub-branch>`. If the command exits non-zero, the agent branched off a stale base. Treat this issue as **failed** (apply the Failure handling below). Do not attempt to rebase — transient base-SHA failures are caught and retried by 4e2.
 2. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)"`
 3. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
 4. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
@@ -163,17 +163,43 @@ For each agent that completed:
 6. Capture the merged commit SHA (`git rev-parse HEAD` after the merge) and record it as `#<issue>: DONE @ <sha>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record and the merged SHA carry forward.
 
 **Failure** (agent did not output `<promise>DONE</promise>`, tests failed, or unresolvable merge conflict):
-1. Leave the sub-branch in place — do not delete it.
-2. Post a comment on the issue: "Implementation failed. Sub-branch `<sub-branch>` left in place for manual resolution. Reason: <brief description of failure>."
-3. Do not close the issue.
-4. Add to `failed`.
-5. Record the failure as `#<issue>: FAILED — <brief reason>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record carries forward.
+
+1. Classify the failure. **Transient** failures are:
+   - The agent emitted `<promise>FAILED: wrong base — expected …, got …</promise>` (the F01 signal).
+   - Unresolvable merge conflict on a file *not* declared in the issue's `## Files likely touched` set (likely caused by a parallel agent's work landing first).
+   - The agent process exited without emitting any `<promise>…</promise>` tag.
+
+   All other failures are **terminal**.
+
+2. **Transient AND `retry == 0`:** mark the issue's `retry = 1`, add it to the batch's `retry_queue`, and continue processing the rest of the batch. Do not finalize the failure yet — retry handling runs in 4e2.
+
+3. **Terminal OR already `retry == 1`:**
+   1. Leave the sub-branch in place — do not delete it.
+   2. Post a comment on the issue: "Implementation failed. Sub-branch `<sub-branch>` left in place for manual resolution. Reason: <classified reason>."
+   3. Do not close the issue.
+   4. Add to `failed`.
+   5. Record the failure as `#<issue>: FAILED — <brief reason>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record carries forward.
+
+### 4e2 — Retry transient failures
+
+After all initial agents in the batch have been processed through 4e and before the dev-branch push, drain `retry_queue` once.
+
+If `retry_queue` is non-empty:
+1. Refresh `dev_branch_sha = $(git rev-parse HEAD)` so retries see merges that already landed in this batch.
+2. Re-dispatch each queued issue as a parallel mini-batch following the same protocol as 4c, with one addition: augment each agent's prompt with a `## Retry context` section describing the prior failure mode and the corrective expectation. For wrong-base failures: "Previous attempt failed: wrong base. The dev branch HEAD is now `<dev_branch_sha>` — verify before your first commit." For external merge conflicts: "Previous attempt failed: unrelated merge conflict in `<file>`. The dev branch has moved; rebase your worktree onto `<dev_branch_sha>` if you re-create one." For process exit: "Previous attempt exited without a completion promise. Treat this as a fresh start and emit `<promise>DONE</promise>` only after every acceptance criterion has a passing test."
+3. Wait for the retry mini-batch as in 4d.
+4. Process each retry agent through 4e Success / Failure. Since `retry == 1`, any failure now is terminal — no further retries.
+5. Clear `retry_queue`.
+
+Retries are bounded strictly at 1 per issue. No agent in a retry mini-batch may itself enter `retry_queue`.
 
 After processing all agents in the batch, push the dev branch so the next batch branches from a consistent state.
 
 After the push, refresh `dev_branch_sha = $(git rev-parse HEAD)`. The next batch sees this updated SHA.
 
 ### 4f — Proceed to next batch
+
+Before starting the next batch, confirm your working memory matches the discipline from the top of Step 4: only one-line records (`#<issue>: DONE @ <sha>` / `#<issue>: FAILED — <reason>`), no sub-agent prompt bodies, no intermediate QA output. If you can quote any of the previous batch's verbatim agent prompt or transcript text, you are over-retaining — re-prune before continuing.
 
 Repeat steps 4a–4e for the next batch. Independent issues in later batches are attempted even if unrelated issues have failed.
 
