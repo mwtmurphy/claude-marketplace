@@ -163,6 +163,11 @@ For each agent that completed:
 4. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
 5. Add to `succeeded`.
 6. Capture the merged commit SHA (`git rev-parse HEAD` after the merge) and record it as `#<issue>: DONE @ <sha>`. Discard the sub-agent's full transcript and prompt body from orchestrator context — only the one-line record and the merged SHA carry forward.
+7. Clean up the worktree and sub-branch now that the merge has landed:
+   - `git worktree remove -f -f .claude/worktrees/<agent-id>` (double `-f` is required — Claude-managed worktrees retain their parent-PID lock).
+   - `git branch -d <sub-branch>` (safe delete — refuse if unmerged, which shouldn't happen at this point but treat as a warning, not a failure).
+
+   On any cleanup error, log and continue — do not undo the merge. Step 6e is the safety net for anything that escapes here.
 
 **Failure** (agent did not output `<promise>DONE</promise>`, tests failed, or unresolvable merge conflict):
 
