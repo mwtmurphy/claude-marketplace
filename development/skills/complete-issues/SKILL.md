@@ -48,7 +48,7 @@ If the execution plan is empty (no open issues at all), report that to the user 
 
 ### 2a — File-overlap pre-flight
 
-For each batch produced by Kahn's algorithm, inspect every issue's `## Files likely touched` section. Build a per-issue file set (paths or glob patterns; treat globs as wildcard matchers — a pair overlaps if any concrete path matches both).
+For each batch produced by Kahn's algorithm, inspect every issue's `## Files likely touched` section. Build a per-issue file set. Determine overlap between any two issues using the matcher defined in `<supporting-info>` (`## File-overlap matching`).
 
 - **No overlap.** Keep the batch as-is.
 - **Overlap detected.** Split the batch into serial mini-batches: group non-overlapping issues into the first mini-batch, push each conflicting issue into its own subsequent mini-batch. Preserve original DAG order within mini-batches. Mini-batches execute sequentially (mini-batch 2 starts only after mini-batch 1's merges in Step 4e). The orchestrator treats each mini-batch as a normal batch for the rest of the loop.
@@ -74,7 +74,7 @@ After the branch is pushed, capture the dev-branch HEAD SHA: run `git rev-parse 
 
 **Orchestrator memory discipline.** This skill runs long. To prevent context bloat, between batches keep only one line per completed agent — `#<issue>: DONE @ <sha>` for successes or `#<issue>: FAILED — <reason>` for failures. Drop sub-agent prompt bodies, sub-agent transcripts, intermediate QA output, and full document substitutions once they are no longer needed.
 
-**Commit authorship invariant.** Every commit this skill creates — merge commits in Step 4e, README updates in Step 6a, version bumps in Step 6b — must carry the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer. Use multi-`-m` form so git renders the trailer in the commit body (`-m "<headline>" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`).
+**Commit authorship invariant.** Every commit this skill creates must carry the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer. Define once: `$COAUTHOR_TRAILER = -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`. Append `$COAUTHOR_TRAILER` to every `git commit` / `git merge` command in this skill (Step 4e merge, Step 6a README commit, Step 6b version-bump commit).
 
 Maintain three sets across all batches: `succeeded` (issue numbers), `failed` (issue numbers), `skipped` (issue numbers).
 
@@ -161,7 +161,7 @@ For each agent that completed:
 
 **Success** (agent output `<promise>DONE</promise>` and tests passed):
 1. Verify the sub-branch is up-to-date with the dev branch: `git merge-base --is-ancestor <dev_branch_sha> <sub-branch>`. If the command exits non-zero, the agent branched off a stale base. Treat this issue as **failed** (apply the Failure handling below). Do not attempt to rebase — transient base-SHA failures are caught and retried by 4e2.
-2. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`
+2. Merge the sub-branch into the dev branch: `git merge --no-ff <sub-branch> -m "feat: merge <issue-title> into dev (#<issue-number>)" $COAUTHOR_TRAILER`
 3. If the merge produces an unresolvable conflict: run `git merge --abort`; treat this issue as **failed** instead (apply failure handling below).
 4. Close the issue in the tracker with a comment: "Implemented in <sub-branch>, merged into <dev-branch>."
 5. Add to `succeeded`.
@@ -176,7 +176,7 @@ For each agent that completed:
 
 1. Classify the failure. **Transient** failures are:
    - The agent emitted `<promise>FAILED: wrong base — expected …, got …</promise>` (the F01 signal).
-   - Unresolvable merge conflict on a file *not* declared in the issue's `## Files likely touched` set (likely caused by a parallel agent's work landing first).
+   - Unresolvable merge conflict on a file *not* declared in the issue's `## Files likely touched` set (likely caused by a parallel agent's work landing first). If the issue lacks a `## Files likely touched` section or it contains only `- unknown`, classify the conflict as **terminal**, not transient — without the declared set we cannot distinguish own-work conflicts from external ones, and retrying may compound the problem.
    - The agent process exited without emitting any `<promise>…</promise>` tag.
 
    All other failures are **terminal**.
@@ -209,9 +209,7 @@ After the push, refresh `dev_branch_sha = $(git rev-parse HEAD)`. The next batch
 
 ### 4f — Proceed to next batch
 
-Before starting the next batch, confirm your working memory matches the discipline from the top of Step 4: only one-line records (`#<issue>: DONE @ <sha>` / `#<issue>: FAILED — <reason>`), no sub-agent prompt bodies, no intermediate QA output. If you can quote any of the previous batch's verbatim agent prompt or transcript text, you are over-retaining — re-prune before continuing.
-
-Repeat steps 4a–4e for the next batch. Independent issues in later batches are attempted even if unrelated issues have failed.
+Re-prune memory per the Step 4 preamble before starting. Repeat steps 4a–4e for the next batch. Independent issues in later batches are attempted even if unrelated issues have failed.
 
 ### 4g — Record run outcome
 
@@ -259,7 +257,7 @@ Before raising the PR, update `README.md` to reflect any user-visible behaviour 
 2. Run `git diff $DEFAULT_BRANCH...<dev-branch>` to get the full diff between the base branch and the dev branch.
 
 3. Read `README.md` and review the diff. Make targeted inline edits to `README.md` to reflect any user-visible behaviour changes introduced by the diff. Leave sections unaffected by the diff untouched. This is a judgement call — if the diff contains no user-visible changes (e.g. pure refactors, internal-only changes, test additions), do not modify `README.md`.
-   - If edits were made: commit them to the dev branch with `git commit -m "docs: update README for <dev-branch-slug>" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"` (where `<dev-branch-slug>` is the dev branch name with slashes replaced by hyphens). Record outcome `README updated`.
+   - If edits were made: commit them to the dev branch with `git commit -m "docs: update README for <dev-branch-slug>" $COAUTHOR_TRAILER` (where `<dev-branch-slug>` is the dev branch name with slashes replaced by hyphens). Record outcome `README updated`.
    - If no edits were needed: record outcome `README unchanged`.
 
 4. Proceed to step 6b regardless of README outcome.
@@ -310,7 +308,7 @@ Discard out-of-scope candidates. If none remain: record outcome `Version bump sk
      - minor: `MAJOR.MINOR+1.0`
      - patch: `MAJOR.MINOR.PATCH+1`
    - Write the new version string back (only the version field changes; preserve all other content and formatting).
-3. Make a single commit to the dev branch covering all updated files: `git commit -m "chore: bump version to <new-version>" -m "" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`
+3. Make a single commit to the dev branch covering all updated files: `git commit -m "chore: bump version to <new-version>" $COAUTHOR_TRAILER`
 4. Record outcome:
    ```
    Version bumped: <old> → <new> (<bump-type>)
@@ -437,6 +435,18 @@ Examples:
 - Dev branch `feat/oauth`, issue 12 "Add login endpoint" → `feat/oauth/12-add-login-endpoint`
 - Dev branch `refactor/db`, issue 7 "Fix: DB pool leak (critical!)" → `refactor/db/7-fix-db-pool-leak-critical`
 
+## File-overlap matching
+
+For Step 2a's pre-flight, two issues overlap if any pair of patterns from their declared file sets matches a common path. Rules:
+
+1. **Normalize paths.** Strip leading `./`, collapse `//` to `/`. Treat all paths as repo-root-relative.
+2. **Two literal paths overlap** iff they are byte-identical after normalization.
+3. **A literal path and a glob pattern overlap** iff Python's `fnmatch.fnmatchcase(literal, pattern)` returns true. Use the standard `fnmatch` semantics: `*` matches any chars except `/`, `**` matches any chars including `/`, `?` matches one char, `[seq]` matches one char in `seq`.
+4. **Two glob patterns overlap** iff at least one repo file (per `git ls-files`) matches both patterns under the same rules.
+5. **Be conservative on ambiguity.** When uncertain, treat as overlap — false positives (over-serialized batch) cost parallelism; false negatives (merge conflict during run) cost correctness. Correctness wins.
+
+Common pitfall: relative vs prefixed paths. `App.tsx` (declared root-relative) and `src/App.tsx` (declared src-prefixed) do NOT overlap under these rules. Issue authors should use a consistent prefix scheme — prefer repo-root-relative.
+
 ## Skip logic
 
 After each batch resolves, evaluate remaining (not-yet-attempted) issues:
@@ -459,6 +469,16 @@ To detect which standard CI targets exist in a `Makefile` or `makefile`:
 
 ## Single-issue mode
 
-If `[issue-number]` is supplied as an argument, skip Step 2's full DAG sweep and implement only that issue directly. Still create the dev branch (using the issue title as the slug source), merge on success, and raise a PR. All batch-loop logic is bypassed.
+If `[issue-number]` is supplied as an argument, skip Step 2's full DAG sweep and Step 2a's file-overlap pre-flight (a single issue cannot conflict with itself). Implement only that issue directly. Still create the dev branch (using the issue title as the slug source).
+
+The rest of the skill runs as if the execution plan were `[[<issue-number>]]`. The following features still apply:
+
+- Step 3's `dev_branch_sha` capture and post-merge refresh.
+- Step 4c's `## Base SHA` agent prompt section.
+- Step 4e Success block: `is-ancestor` check, merge with `$COAUTHOR_TRAILER`, transcript discard, per-slice worktree + sub-branch cleanup (steps 1–7).
+- Step 4e Failure classification + 4e2 retry-once for transient failures. (`retry_queue` is naturally limited to one entry in single-issue mode.)
+- Step 6's README update + version bump (both with `$COAUTHOR_TRAILER`), PRD completion detector, PR raise, and 6e cleanup safety net.
+
+Only Step 2 (DAG + Kahn) and Step 2a (file-overlap pre-flight) are bypassed.
 
 </supporting-info>
