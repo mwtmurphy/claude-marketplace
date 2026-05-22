@@ -95,7 +95,7 @@ Where `<issue-slug>` = issue title lowercased, spaces replaced with hyphens, spe
 
 ### 4c — Spawn agents in parallel
 
-Before building agent prompts: check whether `docs/design-system.md` exists at the repo root. If it does, read its full content and store it as `$DESIGN_SYSTEM`. If it does not exist, `$DESIGN_SYSTEM` is empty.
+Before building agent prompts: check whether `docs/design-system.md` exists at the repo root. Remember the result as `$DESIGN_SYSTEM_EXISTS` (boolean). Do not read the file's content — agents read it themselves when needed (see the Design system section in the agent prompt template).
 
 Send a single message with one Agent tool call per issue in the filtered batch. For each:
 - Use `isolation: "worktree"` so each agent works on its own isolated branch.
@@ -122,9 +122,12 @@ All your commits must land on this branch.
 The dev branch's current HEAD is `<dev_branch_sha>`. Before your first commit, run `git log --oneline -3` and confirm your worktree starts from this SHA (or a descendant of it). If it does not, halt immediately and output `<promise>FAILED: wrong base — expected <dev_branch_sha>, got $(git rev-parse HEAD)</promise>`. Do not attempt to rebase or cherry-pick — failure surfaces back to the orchestrator for retry.
 
 ## Design system
-<Paste the full content of $DESIGN_SYSTEM here ONLY if $DESIGN_SYSTEM is non-empty AND the issue title, body, or labels contain any of these keywords: ui, frontend, design, component, layout, style, colour, color, theme, screen, page, view, button, form, modal, nav, sidebar, header, footer. Otherwise omit this section entirely.>
 
-When this section is present: follow the design system rules for all UI changes. Do not introduce colours, spacing, typography, or component patterns not already in the design system unless the acceptance criteria explicitly require it.
+<Include this section ONLY if `$DESIGN_SYSTEM_EXISTS` is true AND the issue title, body, or labels contain any of these keywords: ui, frontend, design, component, layout, style, colour, color, theme, screen, page, view, button, form, modal, nav, sidebar, header, footer. Otherwise omit this section entirely.>
+
+Read `docs/design-system.md` before any UI change and follow it strictly. If the file is large, use `Read` with `offset`/`limit` to fetch the relevant sections.
+
+Do not introduce colours, spacing, typography, or component patterns not already in the design system unless the acceptance criteria explicitly require it.
 
 ## Instructions
 
