@@ -334,6 +334,29 @@ Push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 
 - Include a brief summary of what was built.
 - For each PRD number in `closes_prds`, append a `Closes #P` line (one per line).
 
+### 6e — Cleanup
+
+After the PR is raised (success path only), clean up the local working tree:
+
+1. List remaining worktrees: `git worktree list --porcelain | grep -A2 '\.claude/worktrees/agent-' | awk '/^worktree /{print $2}'`.
+2. List remaining sub-branches under the dev-branch prefix: `git branch --list "<dev-branch>/*"`.
+
+3. **If the PR raised successfully AND `failed`/`skipped` are both empty:**
+   - Remove each worktree: `git worktree remove -f -f <path>` (double `-f` is required because Claude-managed worktrees retain their parent-PID lock after the orchestrator exits).
+   - Delete each sub-branch: `git branch -d <branch>` (safe delete — refuse if unmerged, in which case fall back to leaving the branch in place rather than escalating to `-D`).
+   - Record outcome: `Cleanup: removed N worktrees and M sub-branches.`
+
+4. **If any failure path was taken (`failed` or `skipped` non-empty):**
+   - Leave all worktrees and sub-branches in place — the user may want to inspect or retry them manually.
+   - Print a one-line cleanup command the user can run later, e.g.:
+     ```
+     # When done inspecting:
+     git worktree list --porcelain | grep -A2 '\.claude/worktrees/agent-' | awk '/^worktree /{print $2}' | xargs -n1 git worktree remove -f -f
+     git branch --list "<dev-branch>/*" | xargs -n1 git branch -d
+     ```
+
+This step never blocks the PR. If cleanup fails partially, record what was removed and what remains; do not retry.
+
 **Failure path** (any issue failed, skipped, or QA failed): do NOT raise a PR. Instead, print a structured failure report:
 
 ```
@@ -352,6 +375,8 @@ Push the dev branch and raise a PR targeting `DEFAULT_BRANCH` (inferred in Step 
 ```
 
 Leave all unmerged sub-branches in place so the user can inspect or retry them.
+
+Worktrees under `.claude/worktrees/agent-*` are also left in place. Run the cleanup command printed in 6e (or invoke a future `cleanup-branches` skill, deferred) when ready.
 
 </what-to-do>
 
