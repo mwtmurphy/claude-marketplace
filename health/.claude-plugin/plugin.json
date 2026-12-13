@@ -1,0 +1,13 @@
+{
+  "name": "health",
+  "description": "Health and training agents. workout-coach reviews, logs and plans strength and cycling training, and researches an approach to injuries. It keeps its logs in a health folder that you choose.",
+  "version": "0.1.0",
+  "userConfig": {
+    "health_folder": {
+      "type": "directory",
+      "title": "Health folder",
+      "description": "The folder where the workout coach keeps your training logs, plans and settings. For an Obsidian vault, use a folder inside the vault, for example <vault>/Areas/Health.",
+      "required": true
+    }
+  }
+}
