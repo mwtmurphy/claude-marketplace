@@ -77,13 +77,15 @@ How to use it:
 37. Explanation with code: short / detailed / only when I ask.
 38. Actions Claude must always confirm with you first (for example, deleting files, pushing code, sending messages).
     - In Claude Code, also set these as permission rules or hooks. A CLAUDE.md instruction alone does not force a confirmation.
+39. Commit messages, when a project does not define its own format: [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) (default) / another framework (name it). If you skip this question, Claude uses the default.
+40. PR descriptions, when a project does not define its own process: [Google's guide to CL descriptions](https://google.github.io/eng-practices/review/developer/cl-descriptions.html) (default) / another framework (name it). If you skip this question, Claude uses the default.
 
 ## I. Examples (optional; do these when you have time)
 
-39. Paste one reply (from Claude or any writer) that you liked. What made it good?
-40. Paste one reply that annoyed you or wasted your time. What was wrong with it?
+41. Paste one reply (from Claude or any writer) that you liked. What made it good?
+42. Paste one reply that annoyed you or wasted your time. What was wrong with it?
 
 ## J. Anything else
 
-41. Words, phrases or habits Claude must avoid. For each one, what should it do instead?
-42. Anything else Claude should always do when it replies to you.
+43. Words, phrases or habits Claude must avoid. For each one, what should it do instead?
+44. Anything else Claude should always do when it replies to you.
