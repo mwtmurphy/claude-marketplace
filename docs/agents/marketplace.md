@@ -18,10 +18,14 @@ For the full external spec, see `docs/reference/claude-plugins-spec.md`, `claude
 ├── CLAUDE.md                         # auto-loaded; points at docs/agents/*
 ├── CONTEXT.md                        # domain glossary + design principles
 ├── README.md                         # user-facing pipeline docs
-├── development/                      # the only plugin in this marketplace (v0.4.1)
+├── development/                      # feature-delivery pipeline plugin
 │   ├── .claude-plugin/plugin.json    # plugin manifest
 │   ├── README.md                     # plugin-level usage
 │   └── skills/<name>/SKILL.md        # one folder per skill
+├── setup/                            # setup plugin (global response preferences)
+│   ├── .claude-plugin/plugin.json
+│   ├── README.md
+│   └── skills/<name>/SKILL.md
 ├── docs/
 │   ├── adr/                          # architecture decisions for this repo
 │   ├── agents/                       # conventions skills read at runtime (this file lives here)
@@ -30,7 +34,7 @@ For the full external spec, see `docs/reference/claude-plugins-spec.md`, `claude
 └── tmp/                              # gitignored sandbox for `--test` runs
 ```
 
-The marketplace `name` is `mwtmurphy`. Only `development` ships from it today.
+The marketplace `name` is `mwtmurphy`. It ships two plugins: `development` and `setup`.
 
 ## `marketplace.json` shape
 
@@ -98,7 +102,7 @@ Conventions:
 - `name` matches the folder name.
 - `description` is the auto-load hook. Lead with the trigger phrase, then explain what the skill does. Keep under ~250 chars where possible.
 - `argument-hint` documents the user-typed signature. Wrap optional flags in `[]`.
-- No `disable-model-invocation` field today — every skill is both user- and model-invocable.
+- `development` skills do not set `disable-model-invocation`, so they are both user- and model-invocable. `setup/set-global-claude` sets `disable-model-invocation: true`, because it changes the user's global `~/.claude/CLAUDE.md` and `~/.claude/settings.json`.
 - Body uses an XML-style `<what-to-do>` block with numbered steps. Pipeline skills are self-contained — they no longer call third-party skills via `Skill()`. Vendored reference content (grilling instructions, prototype guidance, PRD/issues templates, project-setup templates) lives as sibling files inside each skill folder. Provenance and licensing for vendored text are recorded in [`../../development/CREDITS.md`](../../development/CREDITS.md).
 - `--test` is a repo-wide convention: when an argument begins with `--test`, the skill redirects writes to `tmp/<sandbox-path>` instead of real paths. Strip `--test` from the argument before passing it downstream.
 

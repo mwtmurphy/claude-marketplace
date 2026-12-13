@@ -1,6 +1,6 @@
 # claude-marketplace
 
-End-to-end feature development workflow for Claude Code.
+Claude Code plugins: an end-to-end feature development workflow (`development`) and setup skills (`setup`).
 
 ## Table of Contents
 
@@ -25,7 +25,10 @@ Each stage produces a **handover file** in `docs/` that the next stage automatic
 
 ```bash
 claude plugin install development@mwtmurphy --scope user
+claude plugin install setup@mwtmurphy --scope user
 ```
+
+The `setup` plugin has one skill, `/setup:set-global-claude`. It runs a questionnaire, writes your global response preferences to `~/.claude/CLAUDE.md`, and adds any confirm-first permission rules to `~/.claude/settings.json`. See [`setup/README.md`](setup/README.md).
 
 ## Usage
 
