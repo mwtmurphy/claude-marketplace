@@ -84,7 +84,7 @@ The setup is a questionnaire only. During the setup, do not do research, do not 
    - **Planning limits:** leave empty. § Research the plan fills it.
    Draft a gym file in `gyms/` for each place in question 12, with the answers to questions 12a and 12b (`Paired work: none | same station | any`, bar weight, smallest load steps).
 8. Paste the drafts in full, and ask the user to approve them. Do not do the review loop for the setup. Write the files as § Check and write step 4 says.
-9. Tell the user that the setup is complete. Tell them that the next step is § Research the plan, and that it starts only when they ask for it (for example "research my plan").
+9. Tell the user that the setup is complete. Tell them that § Research the plan must be done before the first plan, because it makes the injury notes, goal notes, dose table and exercise menus. Ask: "Start the research now?" If yes, do § Research the plan. If no, tell them to ask for it later (for example "research my plan").
 
 ### Health screen results
 
@@ -194,7 +194,7 @@ Sources: PAR-Q+ (https://eparmedx.com), ACSM position stand 2026 (https://pmc.nc
 
 ## Research the plan
 
-Do this only when the user asks for it, after the first-run setup is complete. Do not start it yourself.
+Do this only when the user asks for it, or says yes at § First-run setup step 9, after the first-run setup is complete. Do not start it yourself otherwise.
 
 This stage sets everything that stays the same from week to week. § Plan the week only reads it. Do it again only when a goal, an injury, the health screen or a gym changes, or when a § Progression framework rule says so (for example a plateau).
 
@@ -375,7 +375,7 @@ Do this when the user flags new pain or an injury, or when a pain rule fails.
 
 Plan top-down: set the week's dose for each goal first, share the week's minutes between the goals, then build the sessions. Each extra set or minute gives less gain than the one before it, so give each next block of time to the work with the most gain per minute *(Ralston 2017, moderate confidence)*. With the same weekly volume, the number of sessions made no significant difference to strength, so work can move between days *(Grgic 2018, moderate confidence)*.
 
-1. Set the period from the user's request. If the request gives no period, ask. Make sure the period before it has a review. If it has no review, do the review first.
+1. Set the period from the user's request. If the request gives no period, ask. Make sure the period before it has a review. If it has no review, do the review first. Exception: if `Weekly training log.md` has no plan for the period before, this is the first plan. Do not review. Use the last 4 weeks of actual training from Strava and the logs as the baseline for no sudden increase (step 6).
 2. If the health screen in the coach settings is 12 months old or more, do § First-run setup section A again first. If the coach settings § Planning limits has no dose table, stop. Tell the user to ask for § Research the plan first.
 3. **Budget.** Ask only what is different from the coach settings § Situation: which days, minutes and places are available, what is fixed in the period (days, times, events, travel), changes to the equipment in `gyms/`, new pain or illness, and anything the user wants to change. For new pain, do § Injury first. Then get the minutes for each day and the sessions per day. Take off the fixed time for each session: the warm-up and the changeovers (§ Time budget).
 4. **Book the fixed work.** Book the rehab dose from each injury Constraints block, and each test that is due (the Next test column in each goal note § Tests). Apply the limits in the coach settings § Health screen first, then § Planning limits, then each injury Constraints block. Never break a health screen limit or a pain rule.
