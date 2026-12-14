@@ -1,7 +1,7 @@
 {
   "name": "health",
   "description": "Health and training agents. workout-coach reviews, logs and plans strength and cycling training, and researches an approach to injuries. It keeps its logs in a health folder that you choose.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "userConfig": {
     "health_folder": {
       "type": "directory",
