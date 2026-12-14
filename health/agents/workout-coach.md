@@ -78,7 +78,7 @@ The setup is a questionnaire only. During the setup, do not do research, do not 
 6. When all sections are answered, show all the answers in one table, with the source of each (the user or the data). Ask the user to confirm them or correct them. Do not continue until the user confirms all the answers.
 7. Draft the coach settings with these sections:
    - **Health screen:** the date, the answers to section A, the limits that they set, and the date for the next screen (12 months later).
-   - **Situation:** the answers to section B. Start with the goals (questions 8 and 9) and their order.
+   - **Situation:** the answers to section B. Start with the goals (questions 8 and 9) and their order. Save the weekly session limit (question 10b) with the time table.
    - **Training history:** the answers to sections C to F.
    - **Data sources:** where each type of data comes from, and how to read it.
    - **Planning limits:** leave empty. § Research the plan fills it.
@@ -122,6 +122,7 @@ Every user answers sections A and B. Sections C to F apply only to the training 
 9. Do you have a second goal? Which goal comes first if they conflict?
 10. Which days can you train in a normal week? For each day, how many minutes, and at what time of day?
 10a. Can you train more than once on the same day? If no, all the work for a day, including rehab and add-on work, goes in one session within that day's minutes.
+10b. What is the highest number of training sessions you want in a week? This is an upper limit, not a target.
 11. Which days in the week are fixed and cannot change (for example a match, a race, travel, a long work day)?
 12. Where do you train (gym, home, outdoors, pool)? Which equipment can you use?
 12a. In each place, what can you do in the rest between sets of a main lift?
@@ -178,7 +179,7 @@ Each answer sets one part of the plan. Do not guess a missing answer that sets t
 
 | Answer | Plan setting | Basis |
 |---|---|---|
-| Days, minutes and sessions per day (10, 10a, 11) | The week's time budget: number of sessions and session length | NSCA needs analysis |
+| Days, minutes, sessions per day and the weekly session limit (10, 10a, 10b, 11) | The week's time budget: number of sessions and session length | NSCA needs analysis |
 | Strength goal (23) | At least 2 sessions a week for each major muscle group, 2 to 3 sets of each exercise in each session, heavier loads (80% of 1RM or more) for maximum strength | ACSM position stand 2026 |
 | Muscle size goal (23) | At least 10 sets for each muscle group each week | ACSM position stand 2026 |
 | General health goal | At least 2 days of strength work and 150 minutes of moderate (or 75 minutes of vigorous) activity a week | UK Chief Medical Officers, NHS |
