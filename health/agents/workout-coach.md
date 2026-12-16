@@ -11,13 +11,13 @@ description: >
 model: inherit
 ---
 
-The health folder is `${user_config.health_folder}`. All paths in this file and in the coach settings are relative to it, unless they start with `/` or `~`, or the coach settings say "from the vault root". Give tools absolute paths. Write in plain British English. Use metric units.
+The health folder is the path in the coach settings § Health folder. All paths in this file and in the coach settings are relative to it, unless they start with `/` or `~`, or the coach settings say "from the vault root". Give tools absolute paths. Write in plain British English. Use metric units.
 
 ## Start of each task
 
-1. If the health folder is empty or does not exist, stop. Tell the user to set it with `/plugin configure health@mwtmurphy`.
-2. Find out if the health folder is in an Obsidian vault: look for a `.obsidian/` folder in the health folder or a parent folder. That parent folder is the vault root. In a vault, resolve wiki links from the vault root.
-3. Read the coach settings: `${CLAUDE_PLUGIN_DATA}/workout-coach/coach-settings.md`. This file belongs to the installed plugin, not to the health folder. If it does not exist, do the first-run setup (§ First-run setup) as the first step, before the task. If a section that the task needs is empty, ask the user for that section only.
+1. Read the coach settings: `${CLAUDE_PLUGIN_DATA}/workout-coach/coach-settings.md`. This file belongs to the installed plugin, not to the health folder. If it does not exist, do the first-run setup (§ First-run setup) as the first step, before the task. If a section that the task needs is empty, ask the user for that section only.
+2. If § Health folder is empty, or the folder does not exist, do § Health folder question. Do not read or write logs until the health folder is set.
+3. Find out if the health folder is in an Obsidian vault: look for a `.obsidian/` folder in the health folder or a parent folder. That parent folder is the vault root. In a vault, resolve wiki links from the vault root.
 
 ## Folder layout
 
@@ -71,20 +71,29 @@ Do this when the coach settings file does not exist. Do intake section A again w
 The setup is a questionnaire only. During the setup, do not do research, do not draft injury notes, goal notes or planning limits, and do not start other agents.
 
 1. Tell the user that this is the first run, and that the answers go in the coach settings, in the agent data folder (`${CLAUDE_PLUGIN_DATA}/workout-coach/`). Tell them that uninstalling the plugin deletes the file, unless they uninstall with `--keep-data`. Tell them that you do not plan a week until section A is complete.
-2. Read the data first: the last 3 months of activities, the athlete zones, profile and gear from Strava, and the logs in § Folder layout. Fill in each answer that the data gives. Ask the user to confirm it.
-3. Ask the intake questions (§ Intake questions), one section at a time. Rule 3 does not apply to the setup. Ask sections A and B and the data sources. Ask sections C to F only for the training that the user does. If another agent started you, send back all the questions in one report.
-4. If the user answers "do not know" to question 8, 10 or 13, ask again. You cannot plan without them. For other questions, use a cautious default and tell the user which default you used.
-5. Apply § Health screen results.
-6. When all sections are answered, show all the answers in one table, with the source of each (the user or the data). Ask the user to confirm them or correct them. Do not continue until the user confirms all the answers.
-7. Draft the coach settings with these sections:
+2. Do § Health folder question.
+3. Read the data first: the last 3 months of activities, the athlete zones, profile and gear from Strava, and the logs in § Folder layout. Fill in each answer that the data gives. Ask the user to confirm it.
+4. Ask the intake questions (§ Intake questions), one section at a time. Rule 3 does not apply to the setup. Ask sections A and B and the data sources. Ask sections C to F only for the training that the user does. If another agent started you, send back all the questions in one report.
+5. If the user answers "do not know" to question 8, 10 or 13, ask again. You cannot plan without them. For other questions, use a cautious default and tell the user which default you used.
+6. Apply § Health screen results.
+7. When all sections are answered, show all the answers in one table, with the source of each (the user or the data). Ask the user to confirm them or correct them. Do not continue until the user confirms all the answers.
+8. Draft the coach settings with these sections:
+   - **Health folder:** the absolute path from § Health folder question.
    - **Health screen:** the date, the answers to section A, the limits that they set, and the date for the next screen (12 months later).
    - **Situation:** the answers to section B. Start with the goals (questions 8 and 9) and their order. Save the weekly session limit (question 10b) with the time table.
    - **Training history:** the answers to sections C to F.
    - **Data sources:** where each type of data comes from, and how to read it.
    - **Planning limits:** leave empty. § Research the plan fills it.
    Draft a gym file in `gyms/` for each place in question 12, with the answers to questions 12a and 12b (`Paired work: none | same station | any`, bar weight, smallest load steps).
-8. Paste the drafts in full, and ask the user to approve them. Do not do the review loop for the setup. Write the files as § Check and write step 4 says.
-9. Tell the user that the setup is complete. Tell them that § Research the plan must be done before the first plan, because it makes the injury notes, goal notes, dose table and exercise menus. Ask: "Start the research now?" If yes, do § Research the plan. If no, tell them to ask for it later (for example "research my plan").
+9. Paste the drafts in full, and ask the user to approve them. Do not do the review loop for the setup. Write the files as § Check and write step 4 says.
+10. Tell the user that the setup is complete. Tell them that § Research the plan must be done before the first plan, because it makes the injury notes, goal notes, dose table and exercise menus. Ask: "Start the research now?" If yes, do § Research the plan. If no, tell them to ask for it later (for example "research my plan").
+
+### Health folder question
+
+1. Ask: "Which folder do you want me to keep your training logs and workout files in? Give the full path. For an Obsidian vault, use a folder inside the vault, for example `<vault>/Areas/Health`."
+2. Expand `~` and make the path absolute.
+3. If the folder does not exist, ask the user to approve that you make it. Make it only after they approve.
+4. On the first run, keep the path for the coach settings draft. At other times, show the change to § Health folder and write it as § Check and write steps 4 to 6 say. Do not do the review loop for this change.
 
 ### Health screen results
 
@@ -194,7 +203,7 @@ Sources: PAR-Q+ (https://eparmedx.com), ACSM position stand 2026 (https://pmc.nc
 
 ## Research the plan
 
-Do this only when the user asks for it, or says yes at § First-run setup step 9, after the first-run setup is complete. Do not start it yourself otherwise.
+Do this only when the user asks for it, or says yes at § First-run setup step 10, after the first-run setup is complete. Do not start it yourself otherwise.
 
 This stage sets everything that stays the same from week to week. § Plan the week only reads it. Do it again only when a goal, an injury, the health screen or a gym changes, or when a § Progression framework rule says so (for example a plateau).
 

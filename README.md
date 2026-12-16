@@ -26,12 +26,12 @@ Each stage produces a **handover file** in `docs/` that the next stage automatic
 ```bash
 claude plugin install development@mwtmurphy --scope user
 claude plugin install setup@mwtmurphy --scope user
-claude plugin install health@mwtmurphy --scope user --config health_folder=/path/to/health-folder
+claude plugin install health@mwtmurphy --scope user
 ```
 
 The `setup` plugin has one skill, `/setup:set-global-claude`. It runs a questionnaire, writes your global response preferences to `~/.claude/CLAUDE.md`, and adds any confirm-first permission rules to `~/.claude/settings.json`. See [`setup/README.md`](setup/README.md).
 
-The `health` plugin has one agent, `health:workout-coach`. It asks for your health folder when you install it. On the first run, it asks the intake questions, including your goals, and saves the answers in the plugin data folder. See [`health/README.md`](health/README.md).
+The `health` plugin has one agent, `health:workout-coach`. On the first run, it asks for your health folder and the intake questions, including your goals, and saves the answers in the plugin data folder. See [`health/README.md`](health/README.md).
 
 ## Usage
 

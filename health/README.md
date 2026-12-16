@@ -5,16 +5,10 @@ Health and training agents.
 ## Install
 
 ```bash
-claude plugin install health@mwtmurphy --scope user --config health_folder=/path/to/health-folder
+claude plugin install health@mwtmurphy --scope user
 ```
 
-`claude plugin install` does not ask for settings, so give the health folder with `--config`. If you install with `/plugin` in a session, Claude Code asks for it. To change it later, run `/plugin configure health@mwtmurphy`.
-
-## Settings
-
-| Setting | Required | Use |
-|---|---|---|
-| `health_folder` | Yes | The folder where the coach keeps your logs, plans and settings. For an Obsidian vault, use a folder inside the vault, for example `<vault>/Areas/Health`. |
+The plugin has no install settings. The agent asks for your health folder on the first run (see "First run" below). To change it later, ask the coach to change your health folder.
 
 ## Agents
 
@@ -38,9 +32,9 @@ The agent sets the folder layout, file formats, data conventions, intake questio
 
 Shared files outside the health folder, such as a body log and your standards, go in the coach settings as data sources. The coach reads them but does not change them.
 
-**Coach settings:** your health screen, situation, training history, data sources and planning limits are in `coach-settings.md` in the agent's own subfolder of the plugin data folder (`~/.claude/plugins/data/health-<marketplace>/workout-coach/`), with one reference file for each gym in `gyms/` and one exercise menu for each goal or injury in `exercise-menus/`. Your health folder holds only logs and workout files. Updates keep the file. Uninstalling deletes it, unless you uninstall with `--keep-data`.
+**Coach settings:** your health folder, health screen, situation, training history, data sources and planning limits are in `coach-settings.md` in the agent's own subfolder of the plugin data folder (`~/.claude/plugins/data/health-<marketplace>/workout-coach/`), with one reference file for each gym in `gyms/` and one exercise menu for each goal or injury in `exercise-menus/`. Your health folder holds only logs and workout files. Updates keep the file. Uninstalling deletes it, unless you uninstall with `--keep-data`.
 
-**First run:** your goals are not set at install. If the coach settings do not exist, the agent reads your data first, then asks the intake questions: a health screen (it links to the PAR-Q+), your goals and which comes first, available days and minutes, equipment, training history, data sources, and questions for strength, endurance, mixed training or general fitness. At the end, it shows all your answers for you to confirm, then saves them. It does no research during the questionnaire. At the end, it asks if you want to start the research now. It does not plan a week until the health screen is complete, and it writes nothing until you approve.
+**First run:** your goals are not set at install. If the coach settings do not exist, the agent asks which folder to keep your logs in, and makes it if you approve. It then reads your data, then asks the intake questions: a health screen (it links to the PAR-Q+), your goals and which comes first, available days and minutes, equipment, training history, data sources, and questions for strength, endurance, mixed training or general fitness. At the end, it shows all your answers for you to confirm, then saves them. It does no research during the questionnaire. At the end, it asks if you want to start the research now. It does not plan a week until the health screen is complete, and it writes nothing until you approve.
 
 **Research the plan:** after the setup, ask the coach to research your plan. It then researches an approach to each injury, drafts a goal note for each goal (metrics, tests and test schedule), and drafts the planning limits: a weekly dose table for each goal and injury (minimum, target and highest useful dose), the spacing and rest rules, and an exercise menu for each goal. A review loop checks each dose value against its source. Do it again when a goal, an injury, your health or a gym changes.
 

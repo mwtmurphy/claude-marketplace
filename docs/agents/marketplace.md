@@ -27,7 +27,7 @@ For the full external spec, see `docs/reference/claude-plugins-spec.md`, `claude
 │   ├── README.md
 │   └── skills/<name>/SKILL.md
 ├── health/                           # health plugin (training agents)
-│   ├── .claude-plugin/plugin.json    # includes userConfig (health_folder)
+│   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── agents/<name>.md
 ├── docs/
@@ -125,7 +125,7 @@ Decision shortcut: if it's a procedure the main thread should follow itself, it'
 
 Note: plugin-bundled subagents **ignore** `hooks`, `mcpServers`, and `permissionMode` frontmatter for security. If a subagent needs those, put it under `.claude/agents/` at the repo root instead.
 
-Keep personal data out of plugin agents. Put user-specific values in `userConfig` in `plugin.json`, and reference them as `${user_config.KEY}` in the agent body. Put longer user-specific rules in a file that the user owns, for example a vault note, and make the agent read it. `health/agents/workout-coach.md` follows this pattern.
+Keep personal data out of plugin agents. Do not use `userConfig` for values that the agent can ask for: a `--plugin-dir` test copy has a different plugin ID, so it does not get the installed values. Make the agent ask for user-specific values on its first run, and save them in its data folder (`${CLAUDE_PLUGIN_DATA}/<agent>/`). Put longer user-specific rules in a file that the user owns, for example a vault note, and make the agent read it. `health/agents/workout-coach.md` follows this pattern: it asks for the health folder and saves it in `coach-settings.md`.
 
 ## Adding a new skill — checklist
 
