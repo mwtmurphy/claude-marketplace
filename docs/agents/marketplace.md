@@ -26,6 +26,10 @@ For the full external spec, see `docs/reference/claude-plugins-spec.md`, `claude
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── skills/<name>/SKILL.md
+├── health/                           # health plugin (training agents)
+│   ├── .claude-plugin/plugin.json
+│   ├── README.md
+│   └── agents/<name>.md
 ├── docs/
 │   ├── adr/                          # architecture decisions for this repo
 │   ├── agents/                       # conventions skills read at runtime (this file lives here)
@@ -34,7 +38,7 @@ For the full external spec, see `docs/reference/claude-plugins-spec.md`, `claude
 └── tmp/                              # gitignored sandbox for `--test` runs
 ```
 
-The marketplace `name` is `mwtmurphy`. It ships two plugins: `development` and `setup`.
+The marketplace `name` is `mwtmurphy`. It ships three plugins: `development`, `setup` and `health`.
 
 ## `marketplace.json` shape
 
@@ -112,7 +116,7 @@ Conventions:
 |---|---|---|
 | A user-typed `/something` that runs a workflow | **Skill** | `development/skills/<name>/SKILL.md` |
 | Reference content Claude should consult automatically when relevant | **Skill** with `user-invocable: false` | same location |
-| A side task that would flood the main thread (heavy search, isolated review) | **Subagent** | `development/agents/<name>.md` (does not exist yet — first one will create the dir) |
+| A side task that would flood the main thread (heavy search, isolated review) | **Subagent** | `<plugin>/agents/<name>.md` (first one: `health/agents/workout-coach.md`) |
 | Auto-action triggered by a tool event (e.g. lint after edit) | **Hook** | `development/hooks/hooks.json` (does not exist yet) |
 | External tool/data integration | **MCP server** | `development/.mcp.json` (does not exist yet) |
 | Background watcher that pings Claude on log events | **Monitor** | `development/monitors/monitors.json` (does not exist yet) |
@@ -120,6 +124,8 @@ Conventions:
 Decision shortcut: if it's a procedure the main thread should follow itself, it's a skill. If it's noise you want to offload, it's a subagent. If it's a side-effect Claude shouldn't *trigger* but the harness should, it's a hook.
 
 Note: plugin-bundled subagents **ignore** `hooks`, `mcpServers`, and `permissionMode` frontmatter for security. If a subagent needs those, put it under `.claude/agents/` at the repo root instead.
+
+Keep personal data out of plugin agents. Do not use `userConfig` for values that the agent can ask for: a `--plugin-dir` test copy has a different plugin ID, so it does not get the installed values. Make the agent ask for user-specific values on its first run, and save them in its data folder (`${CLAUDE_PLUGIN_DATA}/<agent>/`). Put longer user-specific rules in a file that the user owns, for example a vault note, and make the agent read it. `health/agents/workout-coach.md` follows this pattern: it asks for the health folder and saves it in `coach-settings.md`.
 
 ## Adding a new skill — checklist
 
