@@ -26,7 +26,7 @@ This repo is a Claude Code marketplace. It ships the plugins in `.claude-plugin/
 - Write in [ASD-STE100](https://simplified-english.co.uk/rules-ste9.html). Follow the [Google developer documentation style guide](https://developers.google.com/style) for headings, lists and code blocks.
 - Put no more than 5 sentences under a heading. Keep procedure sentences to 20 words and other sentences to 25 words.
 - After you change a README, check it against these rules and its template. Fix each failure.
-- Before you raise a PR, run `/review-docs`. A hook blocks `gh pr create` until the review passes for the current commit.
+- Before you raise a PR, write the PR body to `tmp/review-docs/pr-body.md` and run `/review-docs`. A hook blocks `gh pr create` until the review passes for the current commit and PR body. Raise the PR with `--body-file tmp/review-docs/pr-body.md`.
 
 ## Evals
 

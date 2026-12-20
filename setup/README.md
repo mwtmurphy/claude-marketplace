@@ -22,7 +22,7 @@ claude plugin install setup --marketplace mwtmurphy/claude-marketplace --scope u
 
 ### set-global-claude
 
-**What it does:** asks the 45 questions in [`questionnaire.md`](skills/set-global-claude/questionnaire.md) about how Claude must respond to you. It covers language, length, format, tone, feedback, initiative, commits, PRs and READMEs. Then it turns each answer into an instruction.
+**What it does:** asks the 46 questions in [`questionnaire.md`](skills/set-global-claude/questionnaire.md) about how Claude must respond to you. It covers language, length, format, tone, feedback, initiative, commits, PRs, READMEs and issues. Then it turns each answer into an instruction.
 
 **Settings and data:**
 
