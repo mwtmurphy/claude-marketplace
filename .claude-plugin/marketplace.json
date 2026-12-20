@@ -1,28 +1,28 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mwtmurphy",
-  "description": "Claude Code plugins: an end-to-end feature development workflow, setup skills, and a health plugin for training and meal planning.",
+  "description": "Claude Code plugins for feature delivery, Claude setup, training and meal planning.",
   "owner": {
     "name": "Mitchell Murphy"
   },
   "plugins": [
     {
       "name": "development",
-      "description": "End-to-end feature development workflow: idea → PRD → issues → parallel implementation.",
+      "description": "Take a product idea through research, a prototype, a PRD and issues to merged code.",
       "category": "development",
       "source": "./development",
       "homepage": "https://github.com/mwtmurphy/claude-marketplace"
     },
     {
       "name": "setup",
-      "description": "Set up Claude Code for a new user: a questionnaire that writes your global response preferences to ~/.claude/CLAUDE.md and confirm-first permission rules to ~/.claude/settings.json.",
+      "description": "Set your global Claude Code response preferences and permission rules with one questionnaire.",
       "category": "productivity",
       "source": "./setup",
       "homepage": "https://github.com/mwtmurphy/claude-marketplace"
     },
     {
       "name": "health",
-      "description": "Health, training and food. The workout-coach agent reviews, logs and plans strength and cycling training, and researches an approach to injuries. The meal-planner skill plans meals, recipes and a shopping list to your macro targets.",
+      "description": "Plan and log strength and cycling training, and plan meals to your macro targets.",
       "category": "health",
       "source": "./health",
       "homepage": "https://github.com/mwtmurphy/claude-marketplace"
