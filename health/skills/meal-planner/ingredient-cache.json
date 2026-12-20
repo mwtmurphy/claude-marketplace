@@ -1,0 +1,598 @@
+{
+  "avocado, hass, raw": {
+    "fdcId": 2710824,
+    "description": "Avocado, Hass, peeled, raw",
+    "dataType": "Foundation",
+    "kcal": 223,
+    "protein": 1.81,
+    "fat": 20.3,
+    "carb": 8.32,
+    "found": true
+  },
+  "beef, mince, 5% fat, raw": {
+    "fdcId": 171790,
+    "description": "Beef, ground, 95% lean meat / 5% fat, raw",
+    "dataType": "SR Legacy",
+    "kcal": 137,
+    "protein": 21.4,
+    "fat": 5.0,
+    "carb": 0,
+    "found": true
+  },
+  "black beans, canned, drained": {
+    "fdcId": 2707363,
+    "description": "Black beans, from canned, no added fat",
+    "dataType": "Survey (FNDDS)",
+    "kcal": 134,
+    "protein": 8.87,
+    "fat": 0.43,
+    "carb": 24.34,
+    "found": true
+  },
+  "broccoli, raw": {
+    "fdcId": 747447,
+    "description": "Broccoli, raw",
+    "dataType": "Foundation",
+    "kcal": 31,
+    "protein": 2.57,
+    "fat": 0.34,
+    "carb": 6.27,
+    "found": true
+  },
+  "carrots, raw": {
+    "fdcId": 170393,
+    "description": "Carrots, raw",
+    "dataType": "SR Legacy",
+    "kcal": 41,
+    "protein": 0.93,
+    "fat": 0.24,
+    "carb": 9.58,
+    "found": true
+  },
+  "cashew nuts, raw": {
+    "fdcId": 2515374,
+    "description": "Nuts, cashew nuts, raw",
+    "dataType": "Foundation",
+    "kcal": 565,
+    "protein": 17.4,
+    "fat": 38.9,
+    "carb": 36.3,
+    "found": true
+  },
+  "chicken, breast, boneless, skinless, raw": {
+    "fdcId": 2646170,
+    "description": "Chicken, breast, boneless, skinless, raw",
+    "dataType": "Foundation",
+    "kcal": 106,
+    "protein": 22.5,
+    "fat": 1.93,
+    "carb": 0,
+    "found": true
+  },
+  "chilli, red, raw": {
+    "fdcId": 170106,
+    "description": "Peppers, hot chili, red, raw",
+    "dataType": "SR Legacy",
+    "kcal": 40,
+    "protein": 1.87,
+    "fat": 0.44,
+    "carb": 8.81,
+    "found": true
+  },
+  "coriander leaves, raw": {
+    "fdcId": 169997,
+    "description": "Coriander (cilantro) leaves, raw",
+    "dataType": "SR Legacy",
+    "kcal": 23,
+    "protein": 2.13,
+    "fat": 0.52,
+    "carb": 3.67,
+    "found": true
+  },
+  "cumin, ground": {
+    "fdcId": 170923,
+    "description": "Spices, cumin seed",
+    "dataType": "SR Legacy",
+    "kcal": 375,
+    "protein": 17.8,
+    "fat": 22.3,
+    "carb": 44.2,
+    "found": true
+  },
+  "edamame, frozen, prepared": {
+    "fdcId": 168411,
+    "description": "Edamame, frozen, prepared",
+    "dataType": "SR Legacy",
+    "kcal": 121,
+    "protein": 11.9,
+    "fat": 5.2,
+    "carb": 8.91,
+    "found": true
+  },
+  "garlic, raw": {
+    "fdcId": 1104647,
+    "description": "Garlic, raw",
+    "dataType": "Foundation",
+    "kcal": 143,
+    "protein": 6.62,
+    "fat": 0.38,
+    "carb": 28.2,
+    "found": true
+  },
+  "ginger root, raw": {
+    "fdcId": 169231,
+    "description": "Ginger root, raw",
+    "dataType": "SR Legacy",
+    "kcal": 80,
+    "protein": 1.82,
+    "fat": 0.75,
+    "carb": 17.8,
+    "found": true
+  },
+  "kidney beans, canned, drained": {
+    "fdcId": 175243,
+    "description": "Beans, kidney, red, mature seeds, canned, drained solids, rinsed in tap water",
+    "dataType": "SR Legacy",
+    "kcal": 121,
+    "protein": 8.12,
+    "fat": 0.93,
+    "carb": 20.8,
+    "found": true
+  },
+  "lime juice, raw": {
+    "fdcId": 168156,
+    "description": "Lime juice, raw",
+    "dataType": "SR Legacy",
+    "kcal": 25,
+    "protein": 0.42,
+    "fat": 0.07,
+    "carb": 8.42,
+    "found": true
+  },
+  "oil, olive": {
+    "fdcId": 171413,
+    "description": "Oil, olive, salad or cooking",
+    "dataType": "SR Legacy",
+    "kcal": 884,
+    "protein": 0,
+    "fat": 100,
+    "carb": 0,
+    "found": true
+  },
+  "oil, rapeseed": {
+    "fdcId": 172336,
+    "description": "Oil, canola",
+    "dataType": "SR Legacy",
+    "kcal": 884,
+    "protein": 0,
+    "fat": 100,
+    "carb": 0,
+    "found": true
+  },
+  "oil, sesame": {
+    "fdcId": 171016,
+    "description": "Oil, sesame, salad or cooking",
+    "dataType": "SR Legacy",
+    "kcal": 884,
+    "protein": 0,
+    "fat": 100,
+    "carb": 0,
+    "found": true
+  },
+  "onion, red, raw": {
+    "fdcId": 790577,
+    "description": "Onions, red, raw",
+    "dataType": "Foundation",
+    "kcal": 44,
+    "protein": 0.94,
+    "fat": 0.1,
+    "carb": 9.93,
+    "found": true
+  },
+  "paprika, smoked": {
+    "fdcId": 171329,
+    "description": "Spices, paprika",
+    "dataType": "SR Legacy",
+    "kcal": 282,
+    "protein": 14.1,
+    "fat": 12.9,
+    "carb": 54.0,
+    "found": true
+  },
+  "pepper, bell, red, raw": {
+    "fdcId": 2258590,
+    "description": "Peppers, bell, red, raw",
+    "dataType": "Foundation",
+    "kcal": 31.3,
+    "protein": 0.896,
+    "fat": 0.126,
+    "carb": 6.65,
+    "found": true
+  },
+  "pork, tenderloin, raw": {
+    "fdcId": 168312,
+    "description": "Pork, fresh, loin, tenderloin, separable lean and fat, raw",
+    "dataType": "SR Legacy",
+    "kcal": 120,
+    "protein": 20.6,
+    "fat": 3.53,
+    "carb": 0,
+    "found": true
+  },
+  "rice noodles, dry": {
+    "fdcId": 169742,
+    "description": "Rice noodles, dry",
+    "dataType": "SR Legacy",
+    "kcal": 364,
+    "protein": 5.95,
+    "fat": 0.56,
+    "carb": 80.2,
+    "found": true
+  },
+  "rice, white, long-grain, raw": {
+    "fdcId": 168877,
+    "description": "Rice, white, long-grain, regular, raw, enriched",
+    "dataType": "SR Legacy",
+    "kcal": 365,
+    "protein": 7.13,
+    "fat": 0.66,
+    "carb": 80.0,
+    "found": true
+  },
+  "soy sauce, tamari": {
+    "fdcId": 174278,
+    "description": "Soy sauce made from soy (tamari)",
+    "dataType": "SR Legacy",
+    "kcal": 60,
+    "protein": 10.5,
+    "fat": 0.1,
+    "carb": 5.57,
+    "found": true
+  },
+  "spinach, raw": {
+    "fdcId": 168462,
+    "description": "Spinach, raw",
+    "dataType": "SR Legacy",
+    "kcal": 23,
+    "protein": 2.86,
+    "fat": 0.39,
+    "carb": 3.63,
+    "found": true
+  },
+  "spring onions, raw": {
+    "fdcId": 170005,
+    "description": "Onions, spring or scallions (includes tops and bulb), raw",
+    "dataType": "SR Legacy",
+    "kcal": 32,
+    "protein": 1.83,
+    "fat": 0.19,
+    "carb": 7.34,
+    "found": true
+  },
+  "sweetcorn, frozen kernels": {
+    "fdcId": 168544,
+    "description": "Corn, sweet, white, frozen, kernels cut off cob, unprepared",
+    "dataType": "SR Legacy",
+    "kcal": 88,
+    "protein": 3.02,
+    "fat": 0.77,
+    "carb": 20.7,
+    "found": true
+  },
+  "tomatoes, chopped, canned": {
+    "fdcId": 170051,
+    "description": "Tomatoes, red, ripe, canned, packed in tomato juice",
+    "dataType": "SR Legacy",
+    "kcal": 17,
+    "protein": 0.79,
+    "fat": 0.25,
+    "carb": 3.47,
+    "found": true
+  },
+  "tomatoes, red, raw": {
+    "fdcId": 170457,
+    "description": "Tomatoes, red, ripe, raw, year round average",
+    "dataType": "SR Legacy",
+    "kcal": 18,
+    "protein": 0.88,
+    "fat": 0.2,
+    "carb": 3.89,
+    "found": true
+  },
+  "turkey, ground, fat free, raw": {
+    "fdcId": 172847,
+    "description": "Turkey, ground, fat free, raw",
+    "dataType": "SR Legacy",
+    "kcal": 112,
+    "protein": 23.6,
+    "fat": 1.95,
+    "carb": 0,
+    "found": true
+  },
+  "bread, sourdough": {
+    "fdcId": 172675,
+    "description": "Bread, french or vienna (includes sourdough)",
+    "dataType": "SR Legacy",
+    "kcal": 272,
+    "protein": 10.8,
+    "fat": 2.42,
+    "carb": 51.9,
+    "found": true
+  },
+  "hummus": {
+    "fdcId": 321358,
+    "description": "Hummus, commercial",
+    "dataType": "Foundation",
+    "kcal": 229,
+    "protein": 7.35,
+    "fat": 17.1,
+    "carb": 14.9,
+    "found": true
+  },
+  "rocket, raw": {
+    "fdcId": 169387,
+    "description": "Arugula, raw",
+    "dataType": "SR Legacy",
+    "kcal": 25,
+    "protein": 2.58,
+    "fat": 0.66,
+    "carb": 3.65,
+    "found": true
+  },
+  "lemon juice, raw": {
+    "fdcId": 167747,
+    "description": "Lemon juice, raw",
+    "dataType": "SR Legacy",
+    "kcal": 22,
+    "protein": 0.35,
+    "fat": 0.24,
+    "carb": 6.9,
+    "found": true
+  },
+  "sweet potato, orange, raw": {
+    "fdcId": 2346404,
+    "description": "Sweet potatoes, orange flesh, without skin, raw",
+    "dataType": "Foundation",
+    "kcal": 79,
+    "protein": 1.58,
+    "fat": 0.375,
+    "carb": 17.3,
+    "found": true
+  },
+  "potatoes, white, flesh and skin, raw": {
+    "fdcId": 170026,
+    "description": "Potatoes, flesh and skin, raw",
+    "dataType": "SR Legacy",
+    "kcal": 77,
+    "protein": 2.05,
+    "fat": 0.09,
+    "carb": 17.5,
+    "found": true
+  },
+  "beetroot, cooked": {
+    "fdcId": 169146,
+    "description": "Beets, cooked, boiled, drained",
+    "dataType": "SR Legacy",
+    "kcal": 44,
+    "protein": 1.68,
+    "fat": 0.18,
+    "carb": 9.96,
+    "found": true
+  },
+  "green beans, raw": {
+    "fdcId": 2346400,
+    "description": "Beans, snap, green, raw",
+    "dataType": "Foundation",
+    "kcal": 40,
+    "protein": 1.97,
+    "fat": 0.275,
+    "carb": 7.41,
+    "found": true
+  },
+  "cucumber, with peel, raw": {
+    "fdcId": 2346406,
+    "description": "Cucumber, with peel, raw",
+    "dataType": "Foundation",
+    "kcal": 15.9,
+    "protein": 0.625,
+    "fat": 0.178,
+    "carb": 2.95,
+    "found": true
+  },
+  "mushrooms, white, raw": {
+    "fdcId": 169251,
+    "description": "Mushrooms, white, raw",
+    "dataType": "SR Legacy",
+    "kcal": 22,
+    "protein": 3.09,
+    "fat": 0.34,
+    "carb": 3.26,
+    "found": true
+  },
+  "cavolo nero (kale), raw": {
+    "fdcId": 323505,
+    "description": "Kale, raw",
+    "dataType": "Foundation",
+    "kcal": 35,
+    "protein": 2.92,
+    "fat": 1.49,
+    "carb": 4.42,
+    "found": true
+  },
+  "egg, whole, raw": {
+    "fdcId": 171287,
+    "description": "Egg, whole, raw, fresh",
+    "dataType": "SR Legacy",
+    "kcal": 143,
+    "protein": 12.6,
+    "fat": 9.51,
+    "carb": 0.72,
+    "found": true
+  },
+  "pumpkin seeds, raw": {
+    "fdcId": 2515380,
+    "description": "Seeds, pumpkin seeds (pepitas), raw",
+    "dataType": "Foundation",
+    "kcal": 555,
+    "protein": 29.9,
+    "fat": 40.0,
+    "carb": 18.7,
+    "found": true
+  },
+  "tomatoes, roasted": {
+    "found": false
+  },
+  "cod, atlantic, raw": {
+    "fdcId": 2684444,
+    "description": "Fish, cod, Atlantic, wild caught, raw",
+    "dataType": "Foundation",
+    "kcal": 66.0,
+    "protein": 16.1,
+    "fat": 0.668,
+    "carb": 0,
+    "found": true
+  },
+  "chickpeas, canned, drained": {
+    "fdcId": 2644288,
+    "description": "Chickpeas (garbanzo beans, bengal gram), canned, sodium added, drained and rinsed",
+    "dataType": "Foundation",
+    "kcal": 137,
+    "protein": 7.02,
+    "fat": 3.1,
+    "carb": 20.3,
+    "found": true
+  },
+  "butternut squash, raw": {
+    "fdcId": 2685570,
+    "description": "Squash, winter, butternut, raw",
+    "dataType": "Foundation",
+    "kcal": 48.1,
+    "protein": 1.15,
+    "fat": 0.168,
+    "carb": 10.5,
+    "found": true
+  },
+  "prawns, raw": {
+    "fdcId": 2684443,
+    "description": "Crustaceans, shrimp, farm raised, raw",
+    "dataType": "Foundation",
+    "kcal": 71.4,
+    "protein": 15.6,
+    "fat": 0.801,
+    "carb": 0.485,
+    "found": true
+  },
+  "tuna, light, canned in water, drained": {
+    "fdcId": 334194,
+    "description": "Fish, tuna, light, canned in water, drained solids",
+    "dataType": "Foundation",
+    "kcal": 90.0,
+    "protein": 19.0,
+    "fat": 0.94,
+    "carb": 0.08,
+    "found": true
+  },
+  "oats, rolled, dry": {
+    "fdcId": 173904,
+    "description": "Cereals, oats, regular and quick, not fortified, dry",
+    "dataType": "SR Legacy",
+    "kcal": 380,
+    "protein": 13.2,
+    "fat": 6.52,
+    "carb": 67.7,
+    "found": true
+  },
+  "blueberries, raw": {
+    "fdcId": 171711,
+    "description": "Blueberries, raw",
+    "dataType": "SR Legacy",
+    "kcal": 57,
+    "protein": 0.74,
+    "fat": 0.33,
+    "carb": 14.5,
+    "found": true
+  },
+  "butter beans, canned, drained": {
+    "fdcId": 174253,
+    "description": "Lima beans, large, mature seeds, cooked, boiled, without salt",
+    "dataType": "SR Legacy",
+    "kcal": 115,
+    "protein": 7.8,
+    "fat": 0.38,
+    "carb": 20.9,
+    "found": true
+  },
+  "salmon, atlantic, farmed, raw": {
+    "fdcId": 2684441,
+    "description": "Fish, salmon, Atlantic, farm raised, raw",
+    "dataType": "Foundation",
+    "kcal": 203,
+    "protein": 20.3,
+    "fat": 13.1,
+    "carb": 0,
+    "found": true
+  },
+  "vegetables, mixed, frozen": {
+    "fdcId": 170471,
+    "description": "Vegetables, mixed, frozen, unprepared",
+    "dataType": "SR Legacy",
+    "kcal": 72,
+    "protein": 3.33,
+    "fat": 0.52,
+    "carb": 13.5,
+    "found": true
+  },
+  "milk, semi-skimmed": {
+    "fdcId": 746778,
+    "description": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+    "dataType": "Foundation",
+    "kcal": 50.0,
+    "protein": 3.36,
+    "fat": 1.9,
+    "carb": 4.9,
+    "found": true
+  },
+  "kefir, plain": {
+    "fdcId": 170904,
+    "description": "Kefir, lowfat, plain, LIFEWAY",
+    "dataType": "SR Legacy",
+    "kcal": 43,
+    "protein": 3.79,
+    "fat": 1.02,
+    "carb": 4.77,
+    "found": true
+  },
+  "whey protein, unflavoured": {
+    "fdcId": 173180,
+    "description": "Beverages, Protein powder whey based",
+    "dataType": "SR Legacy",
+    "kcal": 352,
+    "protein": 78.1,
+    "fat": 1.56,
+    "carb": 6.25,
+    "found": true
+  },
+  "mixed nuts, unsalted": {
+    "fdcId": 170585,
+    "description": "Nuts, mixed nuts, dry roasted, with peanuts, without salt added",
+    "dataType": "SR Legacy",
+    "kcal": 607,
+    "protein": 19.5,
+    "fat": 53.5,
+    "carb": 22.4,
+    "found": true
+  },
+  "mixed seeds": {
+    "found": false
+  },
+  "cinnamon, ground": {
+    "fdcId": 171320,
+    "description": "Spices, cinnamon, ground",
+    "dataType": "SR Legacy",
+    "kcal": 247,
+    "protein": 3.99,
+    "fat": 1.24,
+    "carb": 80.6,
+    "found": true
+  }
+}

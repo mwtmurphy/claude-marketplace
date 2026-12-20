@@ -1,0 +1,13 @@
+# Ported from the old meal-planner eval 1. Assertions are graders in graders/.
+schema_version: "1.1"
+name: meal-planner-wed-fri-takeaway
+description: Wed lunch to Fri dinner with Thu lunch skipped and the takeaway on Thu dinner.
+tags: [meal-planner]
+runs: 1
+execution:
+  prompt: "/health:meal-planner --test Create a meal plan for me and my partner. My partner is 80kg and has a dairy intolerance and coeliac disease, so everything needs to be gluten-free and dairy-free. We both work full-time. I need meals that take less than 30 minutes and cost less than £5 per person. Can you plan our meals from Wednesday lunch through Friday dinner? We've got rice, canned beans, frozen vegetables, olive oil, garlic, and onions at home. We'd like to include some salmon and chickpeas if possible. Please skip Thursday lunch since my partner has a work lunch that day, and we're eating out on Thursday night."
+  max_turns: 80
+  timeout_seconds: 1800
+  allowed_tools: [Read, Glob, Grep, Skill]
+context:
+  scaffold_script: fixture.sh

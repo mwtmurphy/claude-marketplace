@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mwtmurphy",
-  "description": "Claude Code plugins: an end-to-end feature development workflow, setup skills, and health agents.",
+  "description": "Claude Code plugins: an end-to-end feature development workflow, setup skills, and a health plugin for training and meal planning.",
   "owner": {
     "name": "Mitchell Murphy"
   },
@@ -22,7 +22,7 @@
     },
     {
       "name": "health",
-      "description": "Health and training agents. workout-coach reviews, logs and plans strength and cycling training, and researches an approach to injuries. It keeps its logs in a health folder that you choose.",
+      "description": "Health, training and food. The workout-coach agent reviews, logs and plans strength and cycling training, and researches an approach to injuries. The meal-planner skill plans meals, recipes and a shopping list to your macro targets.",
       "category": "health",
       "source": "./health",
       "homepage": "https://github.com/mwtmurphy/claude-marketplace"

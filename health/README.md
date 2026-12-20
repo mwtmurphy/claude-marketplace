@@ -1,6 +1,6 @@
 # health
 
-Health and training agents.
+Health, training and food: one agent and one skill.
 
 ## Install
 
@@ -8,7 +8,7 @@ Health and training agents.
 claude plugin install health@mwtmurphy --scope user
 ```
 
-The plugin has no install settings. The agent asks for your health folder on the first run (see "First run" below). To change it later, ask the coach to change your health folder.
+The plugin has no install settings. The agent and the skill each ask their setup questions on the first run. To change the coach's health folder later, ask the coach.
 
 ## Agents
 
@@ -47,3 +47,37 @@ Shared files outside the health folder, such as a body log and your standards, g
 **Data conventions:** the agent writes weights in kg as the total on the bar, and dates as DD/MM/YY. It flags log entries that break these conventions and proposes a correction.
 
 If the agent is in an Obsidian vault, it uses the `obsidian` CLI so that wiki links stay correct.
+
+## Skills
+
+| Skill | Start it with | Use |
+|---|---|---|
+| `meal-planner` | `/health:meal-planner`, or ask for a meal plan | Plan meals for 1 or 2 people to your macro targets, with recipes and a shopping list, published as an artifact |
+
+### meal-planner
+
+**Settings:** your macro profile, second diner, dietary limits, excluded ingredients, time and budget limits, weekly takeaway, coffees, breakfast and reference notes are in `meal-settings.md` in the skill's subfolder of the plugin data folder (`~/.claude/plugins/data/health-<marketplace>/meal-planner/`). The folder also holds the ingredient cache and your USDA FoodData Central API key (`usda-fdc.key`). Updates keep the folder. Uninstalling deletes it, unless you uninstall with `--keep-data`.
+
+**First run:** if the settings do not exist, the skill asks the setup questions, shows your answers and the calculated targets for you to confirm, then saves the settings after you approve. It tells you how to get a free USDA API key and where to save it. It then plans the meals that you asked for.
+
+**Macros:** the skill calculates your targets from the settings for each plan. It does not store them. A value in a request (for example, a new weight) applies to that request only, unless you ask to change the setting.
+
+**Test mode:** start the request with `--test` to use `tmp/meal-planner/` as the data folder. The skill writes the plan there and does not publish it.
+
+**Evals:** the eval cases are in `health/evals/meal-planner/`, one folder per case, for `claude plugin eval`. Each case's `fixture.sh` copies the example profile (`health/skills/meal-planner/evals/example-settings.md`, not a real person) into the run's `tmp/meal-planner/`, so the first-run setup does not start. Exact figures use `regex` graders. Rules that need judgement use `llm` graders. The `uncached-ingredient` case checks the USDA lookup and the cache write.
+
+To run them, use your USDA key from the plugin data folder:
+
+```bash
+EVAL_USDA_FDC_KEY="$(cat ~/.claude/plugins/data/health-mwtmurphy/meal-planner/usda-fdc.key)" \
+claude plugin eval ./health --case 'meal-planner-*' \
+  --scaffold --trust-plugin --ablation none --runs 1 -j 3 --no-publish \
+  --allow-tools Write Bash "WebFetch(domain:api.nal.usda.gov)" \
+  --judge-model sonnet --max-cost-usd 25
+```
+
+- `--scaffold` runs each case's `fixture.sh`. `--trust-plugin` skips the trust question for this suite, which you wrote.
+- `--ablation none` skips the no-plugin comparison, which means nothing for this skill.
+- `--no-publish` keeps the report local, because it holds the run logs.
+- `Bash` is allowed in full, not as command patterns, because the model writes commands differently each run and a pattern can refuse a valid command. Bash runs in the eval sandbox: writes stay in the run's working folder, and network access is only to the domains in `WebFetch(domain:...)`.
+- The full suite takes about 15–35 minutes and about 12–18 USD at list prices. Reports go to `health/evals/results/`, which git ignores.
