@@ -4,7 +4,6 @@ description: Build a throwaway prototype for an idea. Requires a docs/ideas/ han
 argument-hint: "[idea-file] [iteration-request]"
 ---
 
-<what-to-do>
 1. **Require idea file** — if no argument was provided, stop and tell the user:
    "An idea file is required. Run `/create-idea` first, then pass the generated file path as the argument."
 
@@ -95,4 +94,3 @@ Output the absolute path to `docs/prototypes/NNNN-design-proposals.md`.
    If no approval intent is present, skip this step — proposals remain in `docs/prototypes/NNNN-design-proposals.md` only.
 
 9. **Report output** — tell the user the paths to `docs/prototypes/NNNN-slug.md` and `docs/prototypes/NNNN-design-proposals.md`.
-</what-to-do>

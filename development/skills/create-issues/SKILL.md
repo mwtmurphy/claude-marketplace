@@ -4,7 +4,6 @@ description: Break a PRD into independently-grabbable vertical-slice issues on t
 argument-hint: [idea-file]
 ---
 
-<what-to-do>
 1. **Look for linked prototype** — if an idea-file argument was provided, extract the 4-digit `NNNN` prefix from the idea filename (e.g. `0001` from `docs/ideas/0001-my-idea.md`). Check whether any file matching `docs/prototypes/NNNN-*` exists. If it does, read it and include its content as additional context. If the idea file itself has a `depends_on:` field in its frontmatter, treat the referenced sibling as a blocking handover and surface it in step 4 below.
 
 2. **Break the plan into tracer-bullet issues and publish them to the project issue tracker.** The issue tracker and triage label vocabulary should have been provided to you in `docs/agents/` — run `/initialise-project` first if not.
@@ -75,4 +74,3 @@ argument-hint: [idea-file]
       If genuinely unknown, write `- unknown` — the downstream pre-flight will degrade to a warning rather than block.
 
       </issue-template>
-</what-to-do>

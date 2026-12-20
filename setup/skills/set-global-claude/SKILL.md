@@ -5,8 +5,6 @@ argument-hint: [--test]
 disable-model-invocation: true
 ---
 
-<what-to-do>
-
 Run the questionnaire in [questionnaire.md](questionnaire.md), turn the answers into instructions, and merge them into the user's global `~/.claude/CLAUDE.md`. Write nothing until the user approves the full draft.
 
 ## 0. Target paths
@@ -113,4 +111,3 @@ Tell the user:
 - to review the instructions after 2 to 4 weeks of use, and run this skill again to change them
 - that in `--test` mode, nothing outside `tmp/global-claude/` changed
 
-</what-to-do>

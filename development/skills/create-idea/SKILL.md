@@ -4,7 +4,6 @@ description: Stress-test an idea against the domain model with a grilling sessio
 argument-hint: "[--test] [idea]"
 ---
 
-<what-to-do>
 1. Run a grilling session against the user's idea, following the instructions in [`./grilling-reference.md`](./grilling-reference.md). First detect **sandbox mode**: if the user's argument begins with the token `--test` (with or without surrounding whitespace), strip `--test` from the argument before grilling and treat sandbox mode as active for the rest of this skill (also see Step 4).
 
    Prepend the following framing to the (post-strip) idea before opening the grilling session.
@@ -75,4 +74,3 @@ depends_on: [NNNN-other-slug]   # OPTIONAL — only if this slice cannot ship be
    The `depends_on` field is the **only** cross-slice link. No sibling list, no session ID — each doc must be independently consumable downstream. Use it only for hard sequencing constraints (slice B's value cannot land before slice A's).
 
 5. Report every created file path on its own line so the user can pass any of them into `create-research`, `create-prototype`, or `create-prd`.
-</what-to-do>

@@ -4,7 +4,6 @@ description: Turn an idea (and any linked research/prototype) into a PRD publish
 argument-hint: [idea-file]
 ---
 
-<what-to-do>
 1. **Require idea file** — if no argument was provided, stop and tell the user:
    "An idea file is required. Run `/create-idea` first, then pass the generated file path as the argument."
 
@@ -81,4 +80,3 @@ argument-hint: [idea-file]
    Any further notes about the feature.
 
    </prd-template>
-</what-to-do>
