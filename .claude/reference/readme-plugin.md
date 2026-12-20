@@ -2,6 +2,8 @@
 
 Follow Standard Readme. Also add the sections below.
 
+The Components section replaces the Standard Readme Usage section.
+
 ## Extra sections
 
 | Section | Where | Content |

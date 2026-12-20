@@ -51,7 +51,9 @@ claude plugin install health --marketplace mwtmurphy/claude-marketplace --scope 
 | `~/.claude/plugins/data/health-mwtmurphy/workout-coach/` | `coach-settings.md`, a file for each gym in `gyms/` and an exercise menu for each goal in `exercise-menus/` |
 | Your health folder | `Weekly training log.md`, `Workouts/`, `Strength log.md`, `Ride log.md`, `Test log.md`, `Goal log/` and `Injury log/` |
 
-Updates keep the data folder. Uninstalling deletes it, unless you uninstall with `--keep-data`. Your health folder is not changed.
+- Updates keep the data folder.
+- Uninstalling deletes the data folder, unless you uninstall with `--keep-data`.
+- Uninstalling does not change your health folder.
 
 **What it reads, sends or fetches:**
 
@@ -83,7 +85,8 @@ For warning signs, contact a GP, a physio or NHS 111. Their advice comes first.
 | `ingredient-cache.json` | Nutrition figures from USDA FoodData Central |
 | `usda-fdc.key` | Your USDA API key |
 
-Updates keep the folder. Uninstalling deletes it, unless you uninstall with `--keep-data`.
+- Updates keep the folder.
+- Uninstalling deletes the folder, unless you uninstall with `--keep-data`.
 
 **What it reads, sends or fetches:** looks up ingredients in the USDA FoodData Central API, with your key.
 

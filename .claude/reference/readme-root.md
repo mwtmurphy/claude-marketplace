@@ -2,6 +2,8 @@
 
 Follow Standard Readme. Also add the sections below.
 
+The Plugins and Install sections replace the Standard Readme Usage section.
+
 ## Extra sections
 
 | Section | Where | Content |

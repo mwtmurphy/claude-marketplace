@@ -22,7 +22,7 @@ claude plugin install setup --marketplace mwtmurphy/claude-marketplace --scope u
 
 ### set-global-claude
 
-**What it does:** asks 45 questions about how Claude must respond to you. It covers language, length, format, tone, feedback, initiative, commits, PRs and READMEs. Then it turns each answer into an instruction.
+**What it does:** asks the 45 questions in [`questionnaire.md`](skills/set-global-claude/questionnaire.md) about how Claude must respond to you. It covers language, length, format, tone, feedback, initiative, commits, PRs and READMEs. Then it turns each answer into an instruction.
 
 **Settings and data:**
 
@@ -37,10 +37,7 @@ claude plugin install setup --marketplace mwtmurphy/claude-marketplace --scope u
 1. Run `/setup:set-global-claude`. Claude cannot start it, because it changes global files.
 2. Answer the questions, one section at a time.
 3. Approve the full draft. The skill writes nothing before you approve.
-
-To try it without changing `~/.claude/`, run `/setup:set-global-claude --test`. It writes to `tmp/global-claude/` instead.
-
-The questions are in [`questionnaire.md`](skills/set-global-claude/questionnaire.md).
+4. Optional: to try it without changing `~/.claude/`, run `/setup:set-global-claude --test`. It writes to `tmp/global-claude/` instead.
 
 ## Contributing
 
