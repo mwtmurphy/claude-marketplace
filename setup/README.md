@@ -1,29 +1,51 @@
 # setup
 
-Skills that set up Claude Code for you.
+Set your global Claude Code response preferences and permission rules with one questionnaire.
+
+## Requirements
+
+- Claude Code v2.1.292 or later, for the one-step install command.
 
 ## Install
 
+Run this command. It adds the marketplace and installs the plugin:
+
 ```bash
-claude plugin install setup@mwtmurphy --scope user
+claude plugin install setup --marketplace mwtmurphy/claude-marketplace --scope user
 ```
 
-## Skills
+## Components
 
-| Skill | Command | Arguments |
-|---|---|---|
-| `set-global-claude` | `/setup:set-global-claude` | `[--test]` — write to `tmp/global-claude/` instead of `~/.claude/` |
+| Component | Type | Start it with | Use it for |
+|---|---|---|---|
+| `set-global-claude` | Skill | `/setup:set-global-claude` | Write your preferences to `~/.claude/CLAUDE.md` and add permission rules |
 
 ### set-global-claude
 
-Asks a one-off questionnaire (45 questions, some optional) about how Claude should respond to you: language, expertise, length, format, tone, feedback, uncertainty, initiative, default commit and PR processes, and a default README structure ([Standard Readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md)). It then:
+**What it does:** asks 45 questions about how Claude must respond to you. It covers language, length, format, tone, feedback, initiative, commits, PRs and READMEs. Then it turns each answer into an instruction.
 
-1. Turns each answer into a specific instruction, with your reason if you gave one.
-2. Merges the instructions into your existing `~/.claude/CLAUDE.md` and keeps your other content.
-3. Shows you the full file and lists new, changed and conflicting instructions.
-4. Writes the file only after you approve, and backs up the old file first.
-5. Adds a `permissions.ask` rule to `~/.claude/settings.json` for each action you want Claude to confirm first (question 38), after you approve the rules.
+**Settings and data:**
 
-You can only start this skill yourself, because it changes a global file. Claude cannot start it on its own.
+- `~/.claude/CLAUDE.md`: your instructions. The skill makes a backup, `CLAUDE.md.bak-<date>`, first.
+- `~/.claude/settings.json`: `permissions.ask` rules for actions that Claude must confirm.
+- Uninstalling the plugin does not change these files.
 
-The questionnaire is in [`skills/set-global-claude/questionnaire.md`](skills/set-global-claude/questionnaire.md).
+**What it reads, sends or fetches:** reads your current `~/.claude/CLAUDE.md` and `settings.json`.
+
+**Workflows:**
+
+1. Run `/setup:set-global-claude`. Claude cannot start it, because it changes global files.
+2. Answer the questions, one section at a time.
+3. Approve the full draft. The skill writes nothing before you approve.
+
+To try it without changing `~/.claude/`, run `/setup:set-global-claude --test`. It writes to `tmp/global-claude/` instead.
+
+The questions are in [`questionnaire.md`](skills/set-global-claude/questionnaire.md).
+
+## Contributing
+
+See the root [README](../README.md#contributing).
+
+## License
+
+MIT © mwtmurphy

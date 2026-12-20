@@ -1,102 +1,128 @@
 # development
 
-Pipeline of skills that takes a product idea from concept to merged code.
+Take a product idea through research, a prototype, a PRD and issues to merged code.
 
-## Table of Contents
+## Contents
 
-- [Background](#background)
+- [Requirements](#requirements)
 - [Install](#install)
-- [Usage](#usage)
-- [Skills](#skills)
-- [Why `/create-idea` may produce multiple handover docs](#why-create-idea-may-produce-multiple-handover-docs)
+- [Components](#components)
+- [Credits](#credits)
+- [Contributing](#contributing)
 - [License](#license)
 
-## Background
+## Requirements
 
-```
-create-idea → [create-research] → [create-prototype] → create-prd → create-issues → complete-issues
-```
-
-Each stage reads and writes a **handover file** under `docs/` that the next stage picks up. Optional stages (research, prototype) are skipped if their handover files are absent.
+- Claude Code v2.1.292 or later, for the one-step install command.
+- Git, because `complete-issues` uses git worktrees.
+- An issue tracker: GitHub with the `gh` CLI (default), GitLab, or local Markdown files.
+- A `Makefile` with `test`, `lint`, `build` or `check` targets, if you want `complete-issues` to run QA.
 
 ## Install
 
-```bash
-claude plugin install development@mwtmurphy --scope user
-```
-
-## Usage
+Run this command. It adds the marketplace and installs the plugin:
 
 ```bash
-/initialise-project
-/create-idea my feature concept
-# → docs/ideas/0001-my-feature-concept.md
-#   (may emit multiple files if the idea decomposes into independently-shippable slices —
-#    see "Why /create-idea may produce multiple handover docs" below)
-
-/create-prototype docs/ideas/0001-my-feature-concept.md
-/create-prd       docs/ideas/0001-my-feature-concept.md
-/create-issues    docs/ideas/0001-my-feature-concept.md
-/complete-issues
+claude plugin install development --marketplace mwtmurphy/claude-marketplace --scope user
 ```
 
-Run `/create-prd` (and downstream stages) once per handover doc.
+## Components
 
-## Skills
+The skills are a pipeline. Each stage writes a handover file in your project's `docs/` folder, and the next stage reads it.
 
-| Skill | Command | Arguments |
-|---|---|---|
-| `create-idea` | `/create-idea` | `[idea]` — optional seed text |
-| `create-research` | `/create-research` | `[idea-file]` *(coming soon)* |
-| `create-prototype` | `/create-prototype` | `[idea-file]` `[iteration-request]` |
-| `create-prd` | `/create-prd` | `[idea-file]` |
-| `create-issues` | `/create-issues` | `[idea-file]` — optional, loads prototype context |
-| `complete-issues` | `/complete-issues` | `[issue-number]` — optional, single-issue mode |
-| `initialise-project` | `/initialise-project` | — |
+| Component | Type | Start it with | Use it for |
+|---|---|---|---|
+| `initialise-project` | Skill | `/development:initialise-project` | Set up the issue tracker, labels and domain docs for a project |
+| `initialise-workspace` | Skill | `/development:initialise-workspace` | Not implemented yet |
+| `create-idea` | Skill | `/development:create-idea` | Test an idea in a question session and save it as handover files |
+| `create-research` | Skill | `/development:create-research` | Research an idea (not implemented yet) |
+| `create-prototype` | Skill | `/development:create-prototype` | Build a throwaway prototype and record the design decisions |
+| `create-prd` | Skill | `/development:create-prd` | Write a PRD from an idea and publish it to the issue tracker |
+| `create-issues` | Skill | `/development:create-issues` | Break a PRD into vertical-slice issues |
+| `complete-issues` | Skill | `/development:complete-issues` | Implement open issues in parallel worktrees and raise a PR |
 
-## Why `/create-idea` may produce multiple handover docs
+### initialise-project
 
-A `/create-idea` session emits **one handover doc per independently-shippable thin slice of value**. When the grilling session reveals that what you brought in as one "idea" actually contains several independent outcomes, the skill proposes a split and asks you to confirm before writing files.
+**What it does:** sets up a project so the other skills know its issue tracker, triage labels and domain docs.
 
-### Split axis
+**Settings and data:** writes `docs/agents/` files and a section in the project's `CLAUDE.md`. Uninstalling the plugin does not remove them.
 
-Exactly one axis is used:
+**What it reads, sends or fetches:** reads `git remote` to suggest GitHub or GitLab.
 
-> Slice A and slice B are separate if A could ship and deliver user-visible value without B (and vice versa).
+**Workflows:**
 
-The skill explicitly does **not** split on technical layer, estimated effort, or file/folder boundaries — those re-introduce horizontal slicing or arbitrary granularity.
+1. Run `/development:initialise-project` once in each project, before the other skills.
 
-### Sizing target
+### initialise-workspace
 
-Each handover doc should yield a PRD downstream containing **3–7 vertical-slice issues, each ~100–400 changed lines, each one-shottable by a fresh Claude Code session in under ~60 min of agent time**.
+**What it does:** nothing yet. The skill file is empty.
 
-### Why this matters: research summary
+### create-idea
 
-**Human code review collapses past ~400 LOC per PR.** Defect detection peaks at 200–400 lines and degrades sharply beyond it. Reviewer comments *decrease* as PRs grow (silent fatigue), and rollback becomes all-or-nothing.
-- [Google eng-practices — Small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html): >400 lines is "prima facie too large"
-- [SmartBear/Cisco study](https://static1.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf) — 2,500 reviews, 3.2M LoC: defect detection peaks at 200–400 LOC
-- [Propel 50k-PR study (2025)](https://www.propelcode.ai/blog/pr-size-impact-code-review-quality-data-study): PRs of 200–400 lines have 40% fewer defects than larger PRs; >1000 lines = 70% lower defect detection
+**What it does:** asks you questions until the idea is clear. Then it saves one handover file for each part that can ship on its own.
 
-**Anthropic's own Claude Code best practices** treat "force small changes" and `/clear` between unrelated tasks as load-bearing rules — big multi-file rewrites are where quality collapses.
-- [Claude Code best practices](https://code.claude.com/docs/en/best-practices)
+**Settings and data:** writes `docs/ideas/NNNN-<slug>.md`. It can also update `CONTEXT.md` and `docs/adr/`. With `--test`, it writes to `tmp/handover/` only.
 
-**AI-specific failure modes** when one slice spans multiple user-visible outcomes:
-- Goal drift — agent "builds something plausible but wrong" as older instructions fade ([SitePoint](https://www.sitepoint.com/claude-code-in-production-how-to-keep-long-runs-stable/))
-- Context rot, hallucination on resumption ([Surge HQ](https://surgehq.ai/blog/when-coding-agents-spiral-into-693-lines-of-hallucinations))
-- Auto-compact lossiness past ~85% context
+**Workflows:**
 
-**Vertical slices are non-negotiable for agents.** A human can hold a horizontal layer in their head and integrate later. An agent in one context cannot.
-- [Matt Pocock — Tracer Bullets](https://www.aihero.dev/tracer-bullets)
+1. Run `/development:create-idea <idea>`.
+2. Answer the questions.
+3. Confirm the proposed split, if the skill proposes one.
 
-### Dependencies between slices
+### create-research
 
-When one slice genuinely cannot ship before another, the dependent doc records the constraint in frontmatter:
+**What it does:** nothing yet. It tells you that it is coming soon.
 
-```yaml
-depends_on: [0007-postgres-backend]
-```
+### create-prototype
 
-This is the only cross-slice link recorded. Each handover doc otherwise stands fully alone — downstream stages do not need to know which siblings came from the same brainstorm.
+**What it does:** builds a throwaway prototype for an idea. When you approve a design, it writes the decisions to `docs/design-system.md`.
+
+**Settings and data:** writes `docs/prototypes/NNNN-<slug>.md` and `docs/design-system.md`.
+
+**Workflows:**
+
+1. Run `/development:create-prototype docs/ideas/<file>.md`.
+2. Ask for a change with a note, for example `"make the nav collapsible"`.
+3. Approve the design with a phrase, for example `"I approve this"`.
+
+### create-prd
+
+**What it does:** turns an idea, and any research or prototype, into a PRD.
+
+**What it reads, sends or fetches:** publishes the PRD to your issue tracker.
+
+**Workflows:**
+
+1. Run `/development:create-prd docs/ideas/<file>.md` once for each handover file.
+
+### create-issues
+
+**What it does:** breaks a PRD into issues. Each issue is a thin vertical slice that one agent can finish.
+
+**What it reads, sends or fetches:** creates issues in your issue tracker.
+
+**Workflows:**
+
+1. Run `/development:create-issues docs/ideas/<file>.md`.
+
+### complete-issues
+
+**What it does:** starts one agent for each open issue, in its own git worktree. Each agent works test-first. The skill merges the work into a dev branch and raises a PR.
+
+**What it reads, sends or fetches:** reads and comments on issues, creates branches, and raises a PR with `gh`. It runs your `Makefile` QA targets.
+
+**Workflows:**
+
+1. Run `/development:complete-issues` for all open issues.
+2. Or run `/development:complete-issues <issue-number>` for one issue.
+
+## Credits
+
+Parts of this plugin come from [Matt Pocock's skills](https://github.com/mattpocock/skills), under the MIT licence. See [`CREDITS.md`](CREDITS.md).
+
+## Contributing
+
+See the root [README](../README.md#contributing).
 
 ## License
 
