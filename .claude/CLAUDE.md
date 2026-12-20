@@ -20,6 +20,14 @@ This repo is a Claude Code marketplace. It ships the plugins in `.claude-plugin/
 - Do not write caches or user data in the skill folder. Plugin updates replace that folder.
 - To test a change before merge, use `claude --plugin-dir ./<plugin>`. The `/skill` command runs the installed copy, not your branch.
 
+## READMEs
+
+- Follow [Standard Readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md). For the root `README.md`, also follow `.claude/reference/readme-root.md`. For a plugin README, also follow `.claude/reference/readme-plugin.md`.
+- Write in [ASD-STE100](https://simplified-english.co.uk/rules-ste9.html). Follow the [Google developer documentation style guide](https://developers.google.com/style) for headings, lists and code blocks.
+- Put no more than 5 sentences under a heading. Keep procedure sentences to 20 words and other sentences to 25 words.
+- After you change a README, check it against these rules and its template. Fix each failure.
+- Before you raise a PR, run `/review-docs`. A hook blocks `gh pr create` until the review passes for the current commit.
+
 ## Evals
 
 - Put eval cases in `<plugin>/evals/<skill>/<case>/`. Run them with `claude plugin eval`.

@@ -4,8 +4,6 @@ description: Implement all unblocked issues in parallel using isolated git workt
 argument-hint: [issue-number]
 ---
 
-<what-to-do>
-
 ## Step 1 — Detect the issue tracker
 
 If the issue tracker type is already known from earlier in this conversation, skip detection. Otherwise:
@@ -385,8 +383,6 @@ This step never blocks the PR. If cleanup fails partially, record what was remov
 Leave all unmerged sub-branches in place so the user can inspect or retry them.
 
 Worktrees under `.claude/worktrees/agent-*` are also left in place. Run the cleanup command printed in 6e (or invoke a future `cleanup-branches` skill, deferred) when ready.
-
-</what-to-do>
 
 <supporting-info>
 

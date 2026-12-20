@@ -1,5 +1,6 @@
 {
   "name": "development",
-  "description": "End-to-end feature development workflow: idea → PRD → issues → parallel implementation.",
-  "version": "0.5.1"
+  "description": "Take a product idea through research, a prototype, a PRD and issues to merged code.",
+  "version": "0.5.2",
+  "license": "MIT"
 }

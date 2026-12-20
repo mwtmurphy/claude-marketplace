@@ -1,5 +1,6 @@
 {
   "name": "health",
-  "description": "Health, training and food. The workout-coach agent reviews, logs and plans strength and cycling training, and researches an approach to injuries. The meal-planner skill plans meals, recipes and a shopping list to your macro targets.",
-  "version": "0.3.0"
+  "description": "Plan and log strength and cycling training, and plan meals to your macro targets.",
+  "version": "0.3.1",
+  "license": "MIT"
 }

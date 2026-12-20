@@ -3,8 +3,6 @@ name: initialise-project
 description: Initialise project-specific skills and issue tracker configuration so the development pipeline skills know this repo's issue tracker, triage labels, and domain doc layout. Run before first use of `/create-prd`, `/create-issues`, or `/complete-issues` in a new project.
 ---
 
-<what-to-do>
-
 Scaffold the per-repo configuration that the `development` pipeline skills assume:
 
 - **Issue tracker** — where issues live (GitHub by default; GitLab and local markdown also supported)
@@ -117,4 +115,3 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 Tell the user the setup is complete and which pipeline skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later — re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
 
-</what-to-do>
