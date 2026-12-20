@@ -1,5 +1,5 @@
 {
   "name": "setup",
   "description": "Set up Claude Code for a new user: a questionnaire that writes your global response preferences to ~/.claude/CLAUDE.md and confirm-first permission rules to ~/.claude/settings.json.",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

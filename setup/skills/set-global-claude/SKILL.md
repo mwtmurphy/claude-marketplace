@@ -24,8 +24,8 @@ Run the questionnaire in [questionnaire.md](questionnaire.md), turn the answers 
 
 Tell the user, in a few lines:
 
-- The questionnaire has 44 questions in sections A to J. Sections G, H and I are optional.
-- Skipping a question, or answering "no preference", means "no instruction". Claude keeps its normal behaviour. The exceptions are questions 39 (commit messages) and 40 (PR descriptions), which have defaults.
+- The questionnaire has 45 questions in sections A to J. Sections G, H and I are optional.
+- Skipping a question, or answering "no preference", means "no instruction". Claude keeps its normal behaviour. The exceptions are questions 39 (commit messages), 40 (PR descriptions) and 41 (READMEs), which have defaults.
 - A short reason with an answer helps Claude apply it sensibly.
 - Questions that the current file already answers will show the current answer. The user can keep it or change it.
 
@@ -36,7 +36,7 @@ Ask which optional sections to include (G: writing for you, H: code, I: examples
 Work through the sections in order. In each section, ask the questions in questionnaire order. Group consecutive questions of the same kind into one message or one `AskUserQuestion` call. For example, in section A ask 1 to 3 in one message, then 4 with `AskUserQuestion`, then 5 to 8 in one message. For each section:
 
 - **Multiple-choice questions:** ask them with `AskUserQuestion`, up to 4 consecutive questions per call. Use the options from `questionnaire.md` exactly, as 2 to 4 options. Do not add an "Other" option; the tool adds one. Keep each `header` to 12 characters or fewer. If the current file already answers a question, put the current answer first and add "(current)" to its label.
-- **Open questions** (questions 1, 2, 3, 5, 6, 7, 8, 30, 38 and 41 to 44): ask each group of consecutive open questions as plain text in one message. Number them as in `questionnaire.md`. Tell the user they can answer "skip".
+- **Open questions** (questions 1, 2, 3, 5, 6, 7, 8, 30, 38 and 42 to 45): ask each group of consecutive open questions as plain text in one message. Number them as in `questionnaire.md`. Tell the user they can answer "skip".
 - **Follow-up questions** (the indented lines under 7, 28, 32 and 34): ask them only if the main answer needs them.
 - After each section, ask for any reasons the user wants to add. Do not insist.
 
@@ -73,6 +73,8 @@ For questions 39 and 40 (commits and PRs): first add this instruction: "First, l
 - Question 40: "If the project defines no PR process, use [Google's guide to CL descriptions](https://google.github.io/eng-practices/review/developer/cl-descriptions.html) for PR descriptions."
 
 Use these defaults if the user skips question 39 or 40, or leaves out section H. If the user names a different framework, put its name and link in place of the default.
+
+For question 41 (READMEs), add this instruction: "If the project defines no README template, follow [Standard Readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md), and write it in the style that this file sets." Use this default if the user skips question 41 or leaves out section H. If the user names a different framework, put its name and link in place of Standard Readme.
 
 For question 38 (actions to confirm first): add the instruction to the file. Also draft a matching `permissions.ask` rule for each action that maps to a tool or command (for example `Bash(rm *)` or an MCP tool name). Tell the user that a CLAUDE.md instruction does not force a confirmation, and that the rules make it a hard check. Tell them the limits of each rule, for example that `Bash(rm *)` does not catch `find -delete`. Step 7 applies the rules after approval.
 

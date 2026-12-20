@@ -16,7 +16,7 @@ claude plugin install setup@mwtmurphy --scope user
 
 ### set-global-claude
 
-Asks a one-off questionnaire (44 questions, some optional) about how Claude should respond to you: language, expertise, length, format, tone, feedback, uncertainty, initiative, and default commit and PR processes. It then:
+Asks a one-off questionnaire (45 questions, some optional) about how Claude should respond to you: language, expertise, length, format, tone, feedback, uncertainty, initiative, default commit and PR processes, and a default README structure ([Standard Readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md)). It then:
 
 1. Turns each answer into a specific instruction, with your reason if you gave one.
 2. Merges the instructions into your existing `~/.claude/CLAUDE.md` and keeps your other content.
