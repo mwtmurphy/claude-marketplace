@@ -1,6 +1,6 @@
 # claude-marketplace
 
-Claude Code plugins: an end-to-end feature development workflow (`development`), setup skills (`setup`) and health agents (`health`).
+Claude Code plugins: an end-to-end feature development workflow (`development`), setup skills (`setup`) and health tools (`health`).
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ claude plugin install health@mwtmurphy --scope user
 
 The `setup` plugin has one skill, `/setup:set-global-claude`. It runs a questionnaire, writes your global response preferences to `~/.claude/CLAUDE.md`, and adds any confirm-first permission rules to `~/.claude/settings.json`. See [`setup/README.md`](setup/README.md).
 
-The `health` plugin has one agent, `health:workout-coach`. On the first run, it asks for your health folder and the intake questions, including your goals, and saves the answers in the plugin data folder. See [`health/README.md`](health/README.md).
+The `health` plugin has one agent, `health:workout-coach`, and one skill, `/health:meal-planner`. On the first run, each one asks its setup questions and saves the answers in the plugin data folder. See [`health/README.md`](health/README.md).
 
 ## Usage
 

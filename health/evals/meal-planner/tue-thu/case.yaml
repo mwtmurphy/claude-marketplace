@@ -1,0 +1,13 @@
+# Ported from the old meal-planner eval 4. Assertions are graders in graders/.
+schema_version: "1.1"
+name: meal-planner-tue-thu
+description: Tue dinner to Thu dinner with no meals out. Checks leftovers, day rows and the budget shares.
+tags: [meal-planner]
+runs: 1
+execution:
+  prompt: "/health:meal-planner --test Plan our meals from Tuesday dinner to Thursday dinner."
+  max_turns: 80
+  timeout_seconds: 1800
+  allowed_tools: [Read, Glob, Grep, Skill]
+context:
+  scaffold_script: fixture.sh

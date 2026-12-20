@@ -1,0 +1,13 @@
+# Forces one USDA FoodData Central lookup: jackfruit is not in the starting cache.
+schema_version: "1.1"
+name: meal-planner-uncached-ingredient
+description: One dinner with an ingredient that is not in the cache. Checks the USDA lookup, the key from the environment and the cache write.
+tags: [meal-planner]
+runs: 1
+execution:
+  prompt: "/health:meal-planner --test Plan dinner for tomorrow. Include jackfruit."
+  max_turns: 80
+  timeout_seconds: 1800
+  allowed_tools: [Read, Glob, Grep, Skill]
+context:
+  scaffold_script: fixture.sh

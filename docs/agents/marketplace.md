@@ -26,10 +26,11 @@ For the full external spec, see `docs/reference/claude-plugins-spec.md`, `claude
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── skills/<name>/SKILL.md
-├── health/                           # health plugin (training agents)
+├── health/                           # health plugin (training agent, meal-planner skill)
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
-│   └── agents/<name>.md
+│   ├── agents/<name>.md
+│   └── skills/<name>/SKILL.md
 ├── docs/
 │   ├── adr/                          # architecture decisions for this repo
 │   ├── agents/                       # conventions skills read at runtime (this file lives here)
@@ -125,7 +126,7 @@ Decision shortcut: if it's a procedure the main thread should follow itself, it'
 
 Note: plugin-bundled subagents **ignore** `hooks`, `mcpServers`, and `permissionMode` frontmatter for security. If a subagent needs those, put it under `.claude/agents/` at the repo root instead.
 
-Keep personal data out of plugin agents. Do not use `userConfig` for values that the agent can ask for: a `--plugin-dir` test copy has a different plugin ID, so it does not get the installed values. Make the agent ask for user-specific values on its first run, and save them in its data folder (`${CLAUDE_PLUGIN_DATA}/<agent>/`). Put longer user-specific rules in a file that the user owns, for example a vault note, and make the agent read it. `health/agents/workout-coach.md` follows this pattern: it asks for the health folder and saves it in `coach-settings.md`.
+Keep personal data out of plugin agents. Do not use `userConfig` for values that the agent can ask for: a `--plugin-dir` test copy has a different plugin ID, so it does not get the installed values. Make the agent ask for user-specific values on its first run, and save them in its data folder (`${CLAUDE_PLUGIN_DATA}/<agent>/`). Put longer user-specific rules in a file that the user owns, for example a vault note, and make the agent read it. `health/agents/workout-coach.md` follows this pattern: it asks for the health folder and saves it in `coach-settings.md`. `health/skills/meal-planner/SKILL.md` follows it too: it asks for the macro profile and diet on the first run and saves them in `${CLAUDE_PLUGIN_DATA}/meal-planner/meal-settings.md`. Worked examples and evals use a made-up example profile (`evals/example-settings.md`), not the user's data. A skill that writes a cache must write it to the data folder, never to `${CLAUDE_SKILL_DIR}`, because plugin updates replace the skill folder.
 
 ## Adding a new skill — checklist
 
@@ -153,6 +154,18 @@ Keep personal data out of plugin agents. Do not use `userConfig` for values that
 - Bump on every shippable change. Commit-SHA versioning (omitting `version`) is the documented alternative; we don't use it because explicit versions are clearer in PR titles and release notes.
 - Marketplace catalog (`marketplace.json`) has no top-level version. Leave it out of entries too.
 - Channel separation (stable vs. latest) is not used today — single channel.
+
+## Evals for a skill with first-run settings
+
+Use `claude plugin eval` (docs: https://code.claude.com/docs/en/plugin-evals.md). Put cases in `<plugin>/evals/<skill>/<case>/`, with a `case.yaml` and a `graders/` folder. `health/evals/meal-planner/` is the example.
+
+1. Give the skill a `--test` mode that uses a data folder in the working folder (for example `tmp/<skill>/`) and writes its output to a fixed file name.
+2. Keep one made-up settings file in the skill folder (for example `evals/example-settings.md`). Never use the user's real values.
+3. In each case, set `context.scaffold_script: fixture.sh`. The script finds the settings file through `$0` and copies it into the test data folder. Each run starts in an empty, isolated workspace with its own `${CLAUDE_PLUGIN_DATA}`.
+4. Pass secrets as `EVAL_*` environment variables from your shell. The skill reads the variable by name. Never put a secret in a case file. The scaffold does not get `EVAL_*` variables.
+5. Grade exact figures with `regex` graders (`target: { source: file, path: ... }`), and judgement with `llm` graders (`focus: ...`). `regex` `match` takes `contains`, `not_contains` or `count:N`.
+6. Run with `--scaffold --ablation none --no-publish`, and give `Write`, `Bash` and `WebFetch(domain:...)` for any API with `--allow-tools`. Allow `Bash` in full: command patterns such as `Bash(curl *)` refuse compound commands (for example `cd x; curl ...`). The sandbox limits Bash writes to the workspace and network to the granted domains.
+7. A skill that loads another skill (for example `artifact-design`) must work without it, because an eval session may not have it.
 
 ## Validation & local testing
 

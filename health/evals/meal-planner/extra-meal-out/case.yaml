@@ -1,0 +1,13 @@
+# Ported from the old meal-planner eval 5. Assertions are graders in graders/.
+schema_version: "1.1"
+name: meal-planner-extra-meal-out
+description: Sun dinner to Wed lunch with an extra meal out on Tue dinner that is not the takeaway.
+tags: [meal-planner]
+runs: 1
+execution:
+  prompt: "/health:meal-planner --test Plan our meals from Sunday dinner to Wednesday lunch. We're out for dinner on Tuesday, and that's not our takeaway."
+  max_turns: 80
+  timeout_seconds: 1800
+  allowed_tools: [Read, Glob, Grep, Skill]
+context:
+  scaffold_script: fixture.sh
