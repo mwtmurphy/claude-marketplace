@@ -33,7 +33,3 @@ This repo is a Claude Code marketplace. It ships the plugins in `.claude-plugin/
 - Put eval cases in `<plugin>/evals/<skill>/<case>/`. Run them with `claude plugin eval`.
 - Use made-up example settings in evals. Do not use real user data.
 - Give secrets as `EVAL_*` environment variables. Do not write a secret in a case file.
-
-## Development plugin
-
-- Keep `development/CREDITS.md` while the plugin has text from Matt Pocock's skills. The MIT licence requires the notice.

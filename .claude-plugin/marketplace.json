@@ -1,18 +1,11 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mwtmurphy",
-  "description": "Claude Code plugins for feature delivery, Claude setup, training and meal planning.",
+  "description": "Claude Code plugins for Claude setup, training and meal planning.",
   "owner": {
     "name": "Mitchell Murphy"
   },
   "plugins": [
-    {
-      "name": "development",
-      "description": "Take a product idea through research, a prototype, a PRD and issues to merged code.",
-      "category": "development",
-      "source": "./development",
-      "homepage": "https://github.com/mwtmurphy/claude-marketplace"
-    },
     {
       "name": "setup",
       "description": "Set your global Claude Code response preferences and permission rules with one questionnaire.",
