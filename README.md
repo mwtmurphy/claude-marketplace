@@ -1,12 +1,11 @@
 # claude-marketplace
 
-Claude Code plugins for feature delivery, Claude setup, training and meal planning.
+Claude Code plugins for Claude setup, training and meal planning.
 
 ## Plugins
 
 | Plugin | Use it for | README |
 |---|---|---|
-| `development` | Take a product idea through a PRD and issues to merged code | [`development/README.md`](development/README.md) |
 | `setup` | Set your global Claude Code preferences with a questionnaire | [`setup/README.md`](setup/README.md) |
 | `health` | Plan and log training, and plan meals to your macro targets | [`health/README.md`](health/README.md) |
 
